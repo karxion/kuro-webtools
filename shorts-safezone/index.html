@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>유튜브 썸네일 · 쇼츠 안전영역 시뮬레이터 | KUROStudio</title>
+  <meta name="description" content="서버 업로드 없이 브라우저에서 바로 확인하는 유튜브 쇼츠·릴스·틱톡 안전영역 & 16:9 썸네일 타임스탬프 잘림 시뮬레이터. 1080×1920 투명 PNG 가이드 다운로드 무료." />
+  <meta property="og:title" content="유튜브 썸네일 · 쇼츠 안전영역 시뮬레이터" />
+  <meta property="og:description" content="쇼츠 우측 버튼·하단 제목 가림과 16:9 썸네일 우측 하단 재생시간 배지 잘림을 1초 만에 체크하세요." />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:980px; margin:0 auto; padding:24px 16px 60px; }
+    .nav { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .nav a { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
+    .nav a:hover { color:var(--text); border-color:var(--accent); }
+    h1 { font-size:24px; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:14px; margin:0 0 20px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab { background:var(--card); color:var(--muted); border:1px solid var(--line); padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:14px; }
+    .tab.active { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+    @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+    .drop { border:2px dashed #475569; border-radius:12px; padding:20px; text-align:center; cursor:pointer; margin-bottom:14px; transition:.15s; }
+    .drop:hover, .drop.drag { border-color:var(--accent); background:rgba(56,189,248,.07); }
+    .canvas-box { display:flex; justify-content:center; background:#020617; border-radius:12px; padding:14px; border:1px solid var(--line); overflow:hidden; }
+    canvas { max-width:100%; height:auto; border-radius:8px; }
+    .ctrl-group { margin-bottom:14px; }
+    .ctrl-group label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    .btn { display:inline-block; width:100%; text-align:center; padding:11px 14px; border-radius:10px; border:none; font-weight:700; cursor:pointer; font-size:14px; text-decoration:none; margin-bottom:8px; }
+    .btn-primary { background:var(--accent); color:#0f172a; }
+    .btn-outline { background:transparent; color:var(--text); border:1px solid var(--line); }
+    .stat { font-size:13px; background:#0f172a; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+    .stat div { display:flex; justify-content:space-between; margin-bottom:4px; }
+    .stat div:last-child { margin-bottom:0; }
+    .badge-ok { color:var(--ok); font-weight:700; }
+    .badge-warn { color:var(--warn); font-weight:700; }
+    .cta { margin-top:22px; background:linear-gradient(135deg,#1e293b,#0f172a); border:1px solid #38bdf855; border-radius:14px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .cta a { background:var(--accent); color:#0f172a; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none; font-size:14px; white-space:nowrap; }
+    select, input[type="range"] { width:100%; }
+    select { background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="../index.html">🏠 링크 허브</a>
+    <a href="../preflight/index.html">🖼️ 스톡·미리캔버스 검수기</a>
+    <a href="../tool/index.html">🏷️ 스톡 ROI·태그 빌더</a>
+  </div>
+  <h1>📱 유튜브 썸네일 · 쇼츠 안전영역 시뮬레이터</h1>
+  <p class="sub">모든 처리는 브라우저 로컬에서 실행됩니다(서버 전송 0%). 쇼츠 UI 가림과 16:9 썸네일 우측 하단 재생시간 배지 잘림을 미리 확인하세요.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="shorts">📱 9:16 쇼츠 · 릴스 · 틱톡</button>
+    <button class="tab" data-mode="thumb">🎬 16:9 유튜브 썸네일</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="drop" id="dropZone">
+        <strong>여기에 이미지(프레임·썸네일)를 끌어다 놓거나 클릭하세요</strong><br>
+        <span style="font-size:12px;color:var(--muted)">JPG / PNG / WebP 지원 · 파일이 없어도 기본 가이드로 바로 테스트 가능</span>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+      <div class="canvas-box">
+        <canvas id="previewCanvas" width="540" height="960"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ctrl-group" id="platformGroup">
+        <label for="platformSelect">플랫폼 기준 (1080×1920 기준)</label>
+        <select id="platformSelect">
+          <option value="yt">YouTube Shorts (상 288 / 하 672 / 좌 48 / 우 192px)</option>
+          <option value="tt">TikTok (상 240 / 하 660 / 좌 120 / 우 300px)</option>
+          <option value="ig">Instagram Reels (상 250 / 하 600 / 좌 60 / 우 120px)</option>
+          <option value="all">3사 공통 안전영역 (모두 안 잘리는 구간)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <label for="opacityRange">가이드 오버레이 투명도: <span id="opacityVal">75</span>%</label>
+        <input type="range" id="opacityRange" min="15" max="100" value="75" />
+      </div>
+
+      <div class="ctrl-group">
+        <label><input type="checkbox" id="showMockUI" checked /> 실제 앱 버튼·제목·타임스탬프 모의 표시</label>
+      </div>
+
+      <div class="stat" id="statBox">
+        <div><span>원본 해상도</span><strong id="resText">샘플 가이드 (1080×1920)</strong></div>
+        <div><span>비율 적합성</span><strong id="ratioText" class="badge-ok">9:16 적합</strong></div>
+        <div><span>핵심 안전영역</span><strong id="safeText">840 × 960 px</strong></div>
+        <div><span>자막 중앙 X좌표</span><strong id="centerText">468 px (중앙 540 아님)</strong></div>
+      </div>
+
+      <button class="btn btn-primary" id="dlGuideBtn">⬇️ 1080×1920 투명 PNG 가이드 받기</button>
+      <button class="btn btn-outline" id="dlPreviewBtn">🖼️ 현재 시뮬레이션 이미지 저장</button>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">팁: 투명 PNG 가이드를 캡컷·프리미어 맨 위 트랙에 올리고 자막을 파란 박스 안에 넣은 뒤 내보내기 전에 끄세요.</p>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong>🚀 유튜브·RSS 자동 리퍼포저 & 크리에이터 수익 허브</strong><br>
+      <span style="font-size:13px;color:var(--muted)">영상 올릴 때마다 쇼츠 훅·X·뉴스레터를 자동 생성하는 n8n 템플릿과 3.3% 세금 자동계산 시트까지 확인해 보세요.</span>
+    </div>
+    <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 샵 보기 →</a>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'shorts';
+let loadedImg = null;
+
+const ZONES = {
+  yt:  { top: 288, bottom: 672, left: 48,  right: 192, label: 'YouTube Shorts' },
+  tt:  { top: 240, bottom: 660, left: 120, right: 300, label: 'TikTok' },
+  ig:  { top: 250, bottom: 600, left: 60,  right: 120, label: 'Instagram Reels' },
+  all: { top: 288, bottom: 672, left: 120, right: 300, label: '3사 공통 안전영역' }
+};
+
+function drawOverlay(targetCtx, W, H, transparentOnly) {
+  const alpha = (document.getElementById('opacityRange').value / 100);
+  const showUI = document.getElementById('showMockUI').checked && !transparentOnly;
+
+  if (!transparentOnly) {
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.fillRect(0, 0, W, H);
+    if (loadedImg) {
+      const ir = loadedImg.width / loadedImg.height;
+      const cr = W / H;
+      let dw = W, dh = H, dx = 0, dy = 0;
+      if (ir > cr) { dh = W / ir; dy = (H - dh) / 2; }
+      else { dw = H * ir; dx = (W - dw) / 2; }
+      targetCtx.drawImage(loadedImg, dx, dy, dw, dh);
+    } else {
+      targetCtx.fillStyle = '#1e293b';
+      targetCtx.fillRect(0, 0, W, H);
+      targetCtx.fillStyle = '#64748b';
+      targetCtx.font = `bold ${Math.round(W*0.04)}px sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(mode === 'shorts' ? '1080 × 1920 쇼츠 프레임' : '1280 × 720 유튜브 썸네일', W/2, H/2);
+    }
+  }
+
+  if (mode === 'shorts') {
+    const z = ZONES[document.getElementById('platformSelect').value];
+    const sx = W / 1080, sy = H / 1920;
+    const t = z.top * sy, b = z.bottom * sy, l = z.left * sx, r = z.right * sx;
+
+    targetCtx.fillStyle = `rgba(239, 68, 68, ${0.42 * alpha})`;
+    targetCtx.fillRect(0, 0, W, t);
+    targetCtx.fillRect(0, H - b, W, b);
+    targetCtx.fillRect(0, t, l, H - t - b);
+    targetCtx.fillRect(W - r, t, r, H - t - b);
+
+    targetCtx.strokeStyle = `rgba(56, 189, 248, ${0.95 * alpha})`;
+    targetCtx.lineWidth = Math.max(2, Math.round(3 * sx));
+    targetCtx.strokeRect(l, t, W - l - r, H - t - b);
+
+    // Safe center vertical guide
+    const safeCenterX = (l + (W - r)) / 2;
+    targetCtx.setLineDash([6, 6]);
+    targetCtx.strokeStyle = `rgba(34, 197, 94, ${0.85 * alpha})`;
+    targetCtx.beginPath();
+    targetCtx.moveTo(safeCenterX, t);
+    targetCtx.lineTo(safeCenterX, H - b);
+    targetCtx.stroke();
+    targetCtx.setLineDash([]);
+
+    if (showUI) {
+      targetCtx.fillStyle = 'rgba(255,255,255,0.85)';
+      targetCtx.font = `bold ${Math.round(13 * (W/540))}px sans-serif`;
+      targetCtx.textAlign = 'left';
+      targetCtx.fillText('🔍 검색 · ⋯ 메뉴 영역', 16 * (W/540), 36 * (W/540));
+
+      // Right action icons
+      const rx = W - 44 * (W/540);
+      ['❤️', '💬', '↗️', '🎵'].forEach((ico, idx) => {
+        targetCtx.fillStyle = 'rgba(15,23,42,0.6)';
+        targetCtx.beginPath();
+        targetCtx.arc(rx, H * 0.48 + idx * 54 * (W/540), 18 * (W/540), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.textAlign = 'center';
+        targetCtx.font = `${Math.round(16 * (W/540))}px sans-serif`;
+        targetCtx.fillText(ico, rx, H * 0.48 + idx * 54 * (W/540) + 6 * (W/540));
+      });
+
+      // Bottom channel/title mock
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = '#fff';
+      targetCtx.font = `bold ${Math.round(14 * (W/540))}px sans-serif`;
+      targetCtx.fillText('@채널명  [구독]', 18 * (W/540), H - 110 * (W/540));
+      targetCtx.font = `${Math.round(13 * (W/540))}px sans-serif`;
+      targetCtx.fillText('여기에 쇼츠 제목 2줄이 표시됩니다 #Shorts', 18 * (W/540), H - 82 * (W/540));
+    }
+  } else {
+    // 16:9 YouTube Thumbnail mode (1280x720)
+    const sx = W / 1280, sy = H / 720;
+    const pad = 36 * sx;
+    targetCtx.strokeStyle = `rgba(56, 189, 248, ${0.9 * alpha})`;
+    targetCtx.lineWidth = Math.max(2, Math.round(3 * sx));
+    targetCtx.strokeRect(pad, pad, W - pad*2, H - pad*2);
+
+    // Bottom-right timestamp danger box (~200x68 on 1280x720)
+    const bx = W - 216 * sx, by = H - 84 * sy, bw = 196 * sx, bh = 64 * sy;
+    targetCtx.fillStyle = `rgba(239, 68, 68, ${0.55 * alpha})`;
+    targetCtx.fillRect(bx, by, bw, bh);
+    targetCtx.strokeStyle = '#ef4444';
+    targetCtx.strokeRect(bx, by, bw, bh);
+
+    if (showUI) {
+      targetCtx.fillStyle = 'rgba(0,0,0,0.86)';
+      targetCtx.fillRect(W - 116 * sx, H - 58 * sy, 92 * sx, 36 * sy);
+      targetCtx.fillStyle = '#fff';
+      targetCtx.font = `bold ${Math.round(22 * sx)}px sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText('12:34', W - 70 * sx, H - 32 * sy);
+    }
+  }
+}
+
+function updateStats() {
+  const resEl = document.getElementById('resText');
+  const ratioEl = document.getElementById('ratioText');
+  const safeEl = document.getElementById('safeText');
+  const centerEl = document.getElementById('centerText');
+
+  if (loadedImg) {
+    resEl.textContent = `${loadedImg.width} × ${loadedImg.height}`;
+    const r = loadedImg.width / loadedImg.height;
+    const target = mode === 'shorts' ? 9/16 : 16/9;
+    const ok = Math.abs(r - target) < 0.04;
+    ratioEl.textContent = ok ? (mode === 'shorts' ? '9:16 적합' : '16:9 적합') : '비율 불일치(크롭 주의)';
+    ratioEl.className = ok ? 'badge-ok' : 'badge-warn';
+  } else {
+    resEl.textContent = mode === 'shorts' ? '샘플 (1080×1920)' : '샘플 (1280×720)';
+    ratioEl.textContent = mode === 'shorts' ? '9:16 적합' : '16:9 적합';
+    ratioEl.className = 'badge-ok';
+  }
+
+  if (mode === 'shorts') {
+    const z = ZONES[document.getElementById('platformSelect').value];
+    const sw = 1080 - z.left - z.right;
+    const sh = 1920 - z.top - z.bottom;
+    const cx = Math.round(z.left + sw / 2);
+    safeEl.textContent = `${sw} × ${sh} px`;
+    centerEl.textContent = `${cx} px (정중앙 540 아님)`;
+  } else {
+    safeEl.textContent = '우측 하단 216×84px 회피';
+    centerEl.textContent = '640 px (모바일 축소 가독성 확인)';
+  }
+}
+
+function render() {
+  if (mode === 'shorts') { canvas.width = 540; canvas.height = 960; }
+  else { canvas.width = 800; canvas.height = 450; }
+  drawOverlay(ctx, canvas.width, canvas.height, false);
+  updateStats();
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    document.getElementById('platformGroup').style.display = mode === 'shorts' ? 'block' : 'none';
+    render();
+  });
+});
+
+document.getElementById('platformSelect').addEventListener('change', render);
+document.getElementById('showMockUI').addEventListener('change', render);
+document.getElementById('opacityRange').addEventListener('input', e => {
+  document.getElementById('opacityVal').textContent = e.target.value;
+  render();
+});
+
+const drop = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('drag');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+function loadFile(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { loadedImg = img; render(); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+
+document.getElementById('dlGuideBtn').addEventListener('click', () => {
+  const c = document.createElement('canvas');
+  c.width = mode === 'shorts' ? 1080 : 1280;
+  c.height = mode === 'shorts' ? 1920 : 720;
+  drawOverlay(c.getContext('2d'), c.width, c.height, true);
+  const a = document.createElement('a');
+  a.download = mode === 'shorts' ? 'shorts-safezone-1080x1920.png' : 'youtube-thumb-guide-1280x720.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+});
+
+document.getElementById('dlPreviewBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = mode === 'shorts' ? 'shorts-preview.png' : 'thumbnail-preview.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+render();
+</script>
+</body>
+</html>

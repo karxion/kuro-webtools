@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스톡 · 미리캔버스 · 크라우드픽 통합 사전 검수기 | KUROStudio</title>
+  <meta name="description" content="서버 전송 없이 브라우저에서 바로 확인하는 Adobe Stock 4MP 해상도, 미리캔버스 투명 배경 여백, 크라우드픽 규격 및 CSV 1줄 생성기" />
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #eab308; --bad: #ef4444; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 28px 16px 48px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; font-size: 13px; }
+    .nav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    .tab { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+    .tab.active { border-color: var(--accent); background: rgba(56,189,248,.15); color: var(--accent); font-weight: 600; }
+    .drop { border: 2px dashed #475569; border-radius: 16px; padding: 34px 20px; text-align: center; background: rgba(30,41,59,.6); cursor: pointer; transition: border-color .15s; }
+    .drop.over { border-color: var(--accent); background: rgba(56,189,248,.08); }
+    .drop p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; gap: 12px; margin-top: 20px; }
+    .row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; align-items: start; }
+    .thumb { width: 96px; height: 72px; object-fit: contain; background: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 12px 12px; border-radius: 8px; }
+    .meta h3 { margin: 0 0 6px; font-size: 15px; word-break: break-all; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .b { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+    .b.ok { background: rgba(34,197,94,.16); color: #86efac; }
+    .b.warn { background: rgba(234,179,8,.18); color: #fde047; }
+    .b.bad { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .details { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { background: var(--accent); color: #0f172a; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+    .btn.sec { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav"><a href="../index.html">← KUROStudio 허브로 돌아가기</a></div>
+    <h1>🔍 스톡 · 미리캔버스 통합 사전 검수기</h1>
+    <p class="sub">이미지가 외부 서버로 전송되지 않고 내 브라우저 안에서만 즉시 검사됩니다 (Adobe Stock · 미리캔버스 · 크라우드픽)</p>
+
+    <div class="controls">
+      <button class="tab active" data-mode="adobe">Adobe Stock (4MP+ · JPG/PNG)</button>
+      <button class="tab" data-mode="miri">미리캔버스 요소 (투명 PNG · 여백)</button>
+      <button class="tab" data-mode="crowd">크라우드픽 (2000px+ 권장)</button>
+    </div>
+
+    <label class="drop" id="drop">
+      <strong>여기를 클릭하거나 이미지 여러 장을 끌어다 놓으세요</strong>
+      <p>PNG · JPG · WebP 지원 (일괄 검사 후 Adobe Stock CSV 초안 다운로드 가능)</p>
+      <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/webp" hidden />
+    </label>
+
+    <div class="actions">
+      <button class="btn" id="csvBtn" disabled>📄 검사 통과 목록 Adobe Stock CSV 내려받기</button>
+      <button class="btn sec" id="clearBtn">목록 비우기</button>
+    </div>
+
+    <div class="grid" id="results"></div>
+
+    <footer>
+      <span>100% 브라우저 로컬 처리 · 파일 저장 안 함</span>
+      <div>
+        <a class="btn sec" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">☕ Ko-fi 스톡 프롬프트 팩</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let mode = 'adobe';
+    const items = [];
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('fileInput');
+    const results = document.getElementById('results');
+    const csvBtn = document.getElementById('csvBtn');
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        render();
+      };
+    });
+
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      handleFiles(e.dataTransfer.files);
+    };
+    fileInput.onchange = e => handleFiles(e.target.files);
+    document.getElementById('clearBtn').onclick = () => { items.length = 0; render(); };
+
+    async function handleFiles(fileList) {
+      for (const file of fileList) {
+        if (!file.type.startsWith('image/')) continue;
+        const info = await inspectImage(file);
+        items.push(info);
+      }
+      render();
+    }
+
+    function inspectImage(file) {
+      return new Promise(resolve => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth, h = img.naturalHeight;
+          const mp = (w * h) / 1e6;
+          const mb = file.size / (1024 * 1024);
+
+          // Sample on canvas (max 256px) to check alpha & empty margins
+          const scale = Math.min(1, 256 / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const data = ctx.getImageData(0, 0, cw, ch).data;
+
+          let hasAlpha = false, minX = cw, minY = ch, maxX = 0, maxY = 0, opaque = 0;
+          for (let y = 0; y < ch; y++) {
+            for (let x = 0; x < cw; x++) {
+              const a = data[(y * cw + x) * 4 + 3];
+              if (a < 250) hasAlpha = true;
+              if (a > 15) {
+                opaque++;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          const bboxArea = opaque ? ((maxX - minX + 1) * (maxY - minY + 1)) / (cw * ch) : 0;
+          const emptyMarginRatio = 1 - bboxArea;
+
+          resolve({ name: file.name, type: file.type, w, h, mp, mb, hasAlpha, emptyMarginRatio, url });
+        };
+        img.src = url;
+      });
+    }
+
+    function evaluate(it) {
+      const badges = [];
+      const notes = [];
+      let pass = true;
+
+      if (mode === 'adobe') {
+        if (it.mp >= 4.0) badges.push(['ok', `해상도 통과 (${it.mp.toFixed(2)}MP)`]);
+        else { badges.push(['bad', `4MP 미달 (${it.mp.toFixed(2)}MP)`]); pass = false; notes.push('2배 이상 업스케일이 필요합니다.'); }
+
+        if (it.mb <= 45) badges.push(['ok', `용량 ${it.mb.toFixed(1)}MB`]);
+        else { badges.push(['bad', `45MB 초과`]); pass = false; }
+
+        if (it.type === 'image/webp') { badges.push(['warn', 'WebP → JPG/PNG 변환 필요']); pass = false; }
+        else badges.push(['ok', it.type.replace('image/', '').toUpperCase()]);
+      } else if (mode === 'miri') {
+        if (it.type === 'image/png') badges.push(['ok', 'PNG 형식']);
+        else { badges.push(['warn', '요소는 PNG 권장']); }
+
+        if (it.hasAlpha) badges.push(['ok', '투명 배경 감지']);
+        else { badges.push(['warn', '배경 불투명(배경용으로만 적합)']); notes.push('요소로 올리려면 투명 배경 누끼가 필요합니다.'); }
+
+        if (it.emptyMarginRatio > 0.45) {
+          badges.push(['warn', `빈 여백 과다 (${Math.round(it.emptyMarginRatio * 100)}%)`]);
+          notes.push('여백이 너무 넓어 크롭 후 제출하는 편이 좋습니다.');
+        } else {
+          badges.push(['ok', '여백 적정']);
+        }
+      } else {
+        if (Math.max(it.w, it.h) >= 2000) badges.push(['ok', `장변 ${Math.max(it.w, it.h)}px 통과`]);
+        else { badges.push(['bad', `장변 2000px 미만 (${Math.max(it.w, it.h)}px)`]); pass = false; }
+      }
+      return { badges, notes, pass };
+    }
+
+    function render() {
+      results.innerHTML = '';
+      let passCount = 0;
+      items.forEach(it => {
+        const ev = evaluate(it);
+        if (ev.pass) passCount++;
+        const div = document.createElement('div');
+        div.className = 'row';
+        div.innerHTML = `
+          <img class="thumb" src="${it.url}" alt="" />
+          <div class="meta">
+            <h3>${it.name} (${it.w}×${it.h})</h3>
+            <div class="badges">${ev.badges.map(([cls, txt]) => `<span class="b ${cls}">${txt}</span>`).join('')}</div>
+            <div class="details">${ev.notes.length ? ev.notes.join(' · ') : '주요 규격 이상 없음'}</div>
+          </div>`;
+        results.appendChild(div);
+      });
+      csvBtn.disabled = passCount === 0;
+    }
+
+    csvBtn.onclick = () => {
+      const rows = ['Filename,Title,Keywords,Category,Releases'];
+      items.filter(it => evaluate(it).pass).forEach(it => {
+        const cleanTitle = it.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/,/g, '').slice(0, 70);
+        rows.push(`"${it.name}","${cleanTitle}","ai generated, illustration, background, digital art, design","8",""`);
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'adobe-stock-preflight-export.csv';
+      a.click();
+    };
+  </script>
+</body>
+</html>

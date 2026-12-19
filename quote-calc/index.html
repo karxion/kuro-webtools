@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>크몽·숨고 실수령 역산기 &amp; 1장 PDF 견적서 생성기 | 무료 프리랜서 도구</title>
+  <meta name="description" content="크몽 구간별 수수료(16.4%/9.4%/4.4% + PG 3.3% + 부가세)와 숨고 견적캐시·성사율, 3.3% 원천징수를 반영해 목표 실수령액 역산과 A4 1장 PDF 견적서를 100% 브라우저 로컬에서 만듭니다." />
+  <meta property="og:title" content="크몽·숨고 실수령 역산기 &amp; 1장 PDF 견적서 생성기" />
+  <meta property="og:description" content="원하는 실수령액을 입력하면 크몽·숨고·직계약 견적가를 1초 만에 역산하고, 깔끔한 A4 1장 PDF 견적서를 바로 인쇄할 수 있습니다." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #181a20;
+      --muted: #646b78;
+      --line: #e4e7ee;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --good: #059669;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 18px;
+    }
+    .back-link {
+      text-decoration: none; color: var(--accent); font-weight: 600; font-size: 14px;
+      background: var(--accent-soft); padding: 6px 12px; border-radius: 999px;
+    }
+    .badge {
+      font-size: 12px; color: var(--good); background: #ecfdf5; border: 1px solid #a7f3d0;
+      padding: 4px 10px; border-radius: 999px; font-weight: 600;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; border: 1px solid var(--line); background: #f9fafb; color: var(--muted);
+      padding: 9px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+      font-size: 14px; background: #fff; color: var(--ink);
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 10px 0 14px; }
+    .check-row input { width: auto; }
+    .result-box {
+      background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px;
+    }
+    .kpi .k-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi .k-val { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .kpi .k-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .kpi.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .kpi.highlight .k-val { color: var(--accent); }
+    table.breakdown { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    table.breakdown th, table.breakdown td {
+      padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: right;
+    }
+    table.breakdown th:first-child, table.breakdown td:first-child { text-align: left; }
+    table.breakdown tr.total td { font-weight: 800; color: var(--ink); border-top: 2px solid #cbd5e1; border-bottom: none; }
+    .btn {
+      border: none; border-radius: 9px; padding: 10px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .item-row {
+      display: grid; grid-template-columns: 2.2fr 0.7fr 1.2fr auto; gap: 6px; margin-bottom: 7px; align-items: center;
+    }
+    .cta-box {
+      margin-top: 22px; background: linear-gradient(135deg, #1e1b4b, #312e81); color: #fff;
+      border-radius: 14px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .cta-box p { margin: 4px 0 0; font-size: 13px; color: #c7d2fe; }
+    .cta-box a {
+      background: #fff; color: #312e81; text-decoration: none; font-weight: 700; font-size: 13px;
+      padding: 9px 14px; border-radius: 9px;
+    }
+
+    /* A4 1장 PDF 견적서 인쇄 영역 */
+    .quote-preview-wrap { margin-top: 22px; }
+    .quote-sheet {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px;
+      max-width: 794px; margin: 0 auto; color: #111827;
+    }
+    .q-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 2px solid #111827; padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .q-title { font-size: 26px; font-weight: 800; letter-spacing: 0.14em; margin: 0; }
+    .q-meta { text-align: right; font-size: 12.5px; color: #4b5563; }
+    .q-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; font-size: 13px; }
+    .q-party { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .q-party h4 { margin: 0 0 6px; font-size: 12px; color: #6b7280; text-transform: uppercase; }
+    .q-total-banner {
+      background: #f3f4f6; border-radius: 8px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .q-total-banner strong { font-size: 20px; }
+    table.q-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    table.q-table th {
+      background: #f9fafb; border-top: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db;
+      padding: 8px; text-align: right; font-weight: 700;
+    }
+    table.q-table th:first-child, table.q-table td:first-child { text-align: left; }
+    table.q-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; }
+    .q-notes { font-size: 12.5px; color: #374151; background: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; white-space: pre-line; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .wrap { padding: 0; max-width: 100%; }
+      .quote-preview-wrap { margin: 0; }
+      .quote-sheet { border: none; border-radius: 0; padding: 12mm 14mm; max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar no-print">
+    <a class="back-link" href="../index.html">← 크리에이터 허브로 돌아가기</a>
+    <span class="badge">🔒 서버 전송 0% · 브라우저 로컬 계산</span>
+  </div>
+
+  <div class="no-print">
+    <h1>💸 크몽·숨고 실수령 역산기 &amp; 1장 PDF 견적기</h1>
+    <p class="sub">크몽 구간별 서비스 이용료(16.4% / 9.4% / 4.4% + PG 3.3% + 부가세 10%)와 숨고 견적캐시·성사율을 반영해 목표 실수령액에 맞는 견적가를 역산하고, 바로 A4 1장 PDF 견적서를 출력합니다.</p>
+  </div>
+
+  <div class="grid no-print">
+    <!-- 왼쪽: 수수료·실수령 계산기 -->
+    <div class="card">
+      <h2>🧮 실수령 · 역산 계산기</h2>
+      <div class="tabs">
+        <button class="tab-btn active" id="modeReverseBtn" onclick="setMode('reverse')">목표 실수령 → 견적가 역산</button>
+        <button class="tab-btn" id="modeForwardBtn" onclick="setMode('forward')">판매가 → 실제 정산금</button>
+      </div>
+
+      <div class="field">
+        <label id="amountLabel">원하는 순수령액 (원)</label>
+        <input type="number" id="amountInput" value="500000" step="10000" min="0" oninput="recalc()" />
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>숨고 견적 1건당 캐시 (원)</label>
+          <input type="number" id="soomgoCost" value="3500" step="500" min="0" oninput="recalc()" />
+        </div>
+        <div class="field">
+          <label>숨고 평균 성사율 (%)</label>
+          <input type="number" id="soomgoRate" value="20" step="5" min="1" max="100" oninput="recalc()" />
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="apply33" onchange="recalc()" />
+        <span>프리랜서 사업소득 원천징수 3.3% 추가 반영 (직접 계약·개인 정산 비교용)</span>
+      </label>
+
+      <div class="result-box">
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="k-label">크몽 (추천 견적/판매가)</div>
+            <div class="k-val" id="kmongMain">-</div>
+            <div class="k-sub" id="kmongSub">-</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">숨고 (캐시 매몰비 반영)</div>
+            <div class="k-val" id="soomgoMain">-</div>
+            <div class="k-sub" id="soomgoSub">-</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">직접 계약 (세금계산서/3.3%)</div>
+            <div class="k-val" id="directMain">-</div>
+            <div class="k-sub" id="directSub">-</div>
+          </div>
+        </div>
+
+        <table class="breakdown">
+          <thead>
+            <tr>
+              <th>크몽 정산 상세 (구간제)</th>
+              <th>금액 (원)</th>
+            </tr>
+          </thead>
+          <tbody id="kmongBreakdown"></tbody>
+        </table>
+        <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="applyToQuote()">이 금액을 아래 견적서에 바로 적용 ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 오른쪽: 1장 PDF 견적서 입력 -->
+    <div class="card">
+      <h2>📄 A4 1장 PDF 견적서 작성</h2>
+      <div class="row2">
+        <div class="field">
+          <label>문서 제목 / 프로젝트명</label>
+          <input type="text" id="qProject" value="업무 자동화·웹툴 맞춤 제작" oninput="renderQuote()" />
+        </div>
+        <div class="field">
+          <label>견적 일자 / 유효기간</label>
+          <input type="text" id="qDate" value="발행일로부터 14일" oninput="renderQuote()" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>수신 (고객명 / 회사명)</label>
+          <input type="text" id="qClient" value="고객님 귀하" oninput="renderQuote()" />
+        </div>
+        <div class="field">
+          <label>공급자 (상호 / 이름 · 연락처)</label>
+          <input type="text" id="qSupplier" value="KUROStudio · 문의: 크몽 메시지" oninput="renderQuote()" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>견적 항목</label>
+        <div id="itemsContainer"></div>
+        <button class="btn btn-outline btn-sm" onclick="addItem()">+ 항목 추가</button>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>부가세(VAT 10%) 처리</label>
+          <select id="qVatMode" onchange="renderQuote()">
+            <option value="excluded">부가세 별도 (합계에 10% 가산)</option>
+            <option value="included">부가세 포함 (항목 금액에 포함)</option>
+            <option value="exempt">부가세 없음 (개인/간이 등)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>작업 기간 안내</label>
+          <input type="text" id="qPeriod" value="착수 후 영업일 기준 5일" oninput="renderQuote()" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>특약 및 안내사항</label>
+        <textarea id="qNotes" rows="3" oninput="renderQuote()">1. 크몽 안전결제(에스크로) 또는 협의된 일정에 따라 진행됩니다.
+2. 기본 수정 2회 포함, 범위 외 추가 기능은 별도 협의합니다.</textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ A4 1장 PDF 저장 / 인쇄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 A4 1장 견적서 미리보기 (인쇄 시 이 영역만 출력) -->
+  <div class="quote-preview-wrap">
+    <div class="quote-sheet" id="quoteSheet">
+      <div class="q-header">
+        <div>
+          <h2 class="q-title">견 적 서</h2>
+          <div style="font-size:13px; color:#4b5563; margin-top:4px;" id="pvProject"></div>
+        </div>
+        <div class="q-meta">
+          <div id="pvIssueDate"></div>
+          <div id="pvValid"></div>
+          <div id="pvPeriod"></div>
+        </div>
+      </div>
+
+      <div class="q-parties">
+        <div class="q-party">
+          <h4>수신 (Client)</h4>
+          <div style="font-weight:700; font-size:15px;" id="pvClient"></div>
+        </div>
+        <div class="q-party">
+          <h4>공급자 (Supplier)</h4>
+          <div style="font-weight:700; font-size:14px;" id="pvSupplier"></div>
+        </div>
+      </div>
+
+      <div class="q-total-banner">
+        <span style="font-weight:700; color:#374151;">총 견적 금액</span>
+        <strong id="pvGrandTotal">0원</strong>
+      </div>
+
+      <table class="q-table">
+        <thead>
+          <tr>
+            <th>품목 및 작업 내용</th>
+            <th>수량</th>
+            <th>단가 (원)</th>
+            <th>금액 (원)</th>
+          </tr>
+        </thead>
+        <tbody id="pvItemsBody"></tbody>
+      </table>
+
+      <div class="q-notes" id="pvNotes"></div>
+    </div>
+  </div>
+
+  <div class="cta-box no-print">
+    <div>
+      <strong>📊 매달 프리랜서 수익·수수료·3.3% 세금까지 한 번에 관리하고 싶다면?</strong>
+      <p>크몽·Ko-fi·BOOTH·유튜브 정산이 자동 합산되는 《2027 1인 크리에이터 수익 허브》 시트와 AI 오케스트레이션 전자책을 만나보세요.</p>
+    </div>
+    <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 템플릿 &amp; 허브 보기 →</a>
+  </div>
+</div>
+
+<script>
+  let mode = 'reverse';
+  let lastKmongPrice = 650000;
+  let items = [
+    { name: '요구사항 분석 및 핵심 기능 구현', qty: 1, price: 450000 },
+    { name: '테스트·사용 가이드 문서 제공', qty: 1, price: 200000 }
+  ];
+
+  const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+
+  // 2024.07 개편 이후 크몽 공식 수수료 계산:
+  // 서비스 이용료: ~70만 16.4%, 70~200만 9.4%, 200만~ 4.4%
+  // 결제망 이용료: 3.3%
+  // 부가세: (서비스 이용료 + 결제망 이용료) * 10%
+  function calcKmongFromPrice(price, with33) {
+    const t1 = Math.min(price, 700000);
+    const t2 = Math.max(0, Math.min(price, 2000000) - 700000);
+    const t3 = Math.max(0, price - 2000000);
+    const serviceFee = t1 * 0.164 + t2 * 0.094 + t3 * 0.044;
+    const pgFee = price * 0.033;
+    const feeVat = (serviceFee + pgFee) * 0.10;
+    const payoutBeforeTax = price - serviceFee - pgFee - feeVat;
+    const tax33 = with33 ? payoutBeforeTax * 0.033 : 0;
+    const net = payoutBeforeTax - tax33;
+    return { price, serviceFee, pgFee, feeVat, payoutBeforeTax, tax33, net };
+  }
+
+  // 이분 탐색으로 목표 실수령액에 맞는 크몽 판매가 역산
+  function reverseKmong(targetNet, with33) {
+    let lo = 0, hi = Math.max(targetNet * 1.5, 1000000);
+    while (calcKmongFromPrice(hi, with33).net < targetNet) hi *= 1.5;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (calcKmongFromPrice(mid, with33).net < targetNet) lo = mid;
+      else hi = mid;
+    }
+    const rounded = Math.ceil(hi / 100) * 100;
+    return calcKmongFromPrice(rounded, with33);
+  }
+
+  function setMode(next) {
+    mode = next;
+    document.getElementById('modeReverseBtn').classList.toggle('active', next === 'reverse');
+    document.getElementById('modeForwardBtn').classList.toggle('active', next === 'forward');
+    document.getElementById('amountLabel').textContent =
+      next === 'reverse' ? '원하는 순수령액 (원)' : '고객 결제(판매) 금액 (원)';
+    recalc();
+  }
+
+  function recalc() {
+    const val = Math.max(0, Number(document.getElementById('amountInput').value) || 0);
+    const soomgoCost = Math.max(0, Number(document.getElementById('soomgoCost').value) || 0);
+    const soomgoRate = Math.max(1, Math.min(100, Number(document.getElementById('soomgoRate').value) || 20)) / 100;
+    const with33 = document.getElementById('apply33').checked;
+    const soomgoAcquireCost = soomgoCost / soomgoRate;
+
+    let km, soomgoVal, directVal;
+    if (mode === 'reverse') {
+      km = reverseKmong(val, with33);
+      lastKmongPrice = km.price;
+      const before33 = with33 ? val / 0.967 : val;
+      soomgoVal = Math.ceil((before33 + soomgoAcquireCost) / 100) * 100;
+      directVal = Math.ceil(before33 / 100) * 100;
+
+      document.getElementById('kmongMain').textContent = fmt(km.price) + '원';
+      document.getElementById('kmongSub').textContent = `실수령 ${fmt(km.net)}원 (수수료율 ${km.price ? ((1 - km.net / km.price) * 100).toFixed(1) : 0}%)`;
+      document.getElementById('soomgoMain').textContent = fmt(soomgoVal) + '원';
+      document.getElementById('soomgoSub').textContent = `건당 영업비 약 ${fmt(soomgoAcquireCost)}원 포함`;
+      document.getElementById('directMain').textContent = fmt(directVal) + '원';
+      document.getElementById('directSub').textContent = with33 ? '3.3% 공제 전 기준' : '수수료 0원 기준';
+    } else {
+      km = calcKmongFromPrice(val, with33);
+      lastKmongPrice = val;
+      const soomgoNet = (val * (with33 ? 0.967 : 1)) - soomgoAcquireCost;
+      const directNet = val * (with33 ? 0.967 : 1);
+
+      document.getElementById('kmongMain').textContent = fmt(km.net) + '원';
+      document.getElementById('kmongSub').textContent = `판매가 대비 ${km.price ? ((km.net / km.price) * 100).toFixed(1) : 0}% 실수령`;
+      document.getElementById('soomgoMain').textContent = fmt(soomgoNet) + '원';
+      document.getElementById('soomgoSub').textContent = `영업비 약 ${fmt(soomgoAcquireCost)}원 차감`;
+      document.getElementById('directMain').textContent = fmt(directNet) + '원';
+      document.getElementById('directSub').textContent = with33 ? '3.3% 원천징수 후' : '전액 수령';
+    }
+
+    const rows = [
+      ['판매(결제) 금액', fmt(km.price)],
+      ['- 서비스 이용료 (16.4%/9.4%/4.4%)', '-' + fmt(km.serviceFee)],
+      ['- 결제망 이용료 (3.3%)', '-' + fmt(km.pgFee)],
+      ['- 수수료 부가세 (10%)', '-' + fmt(km.feeVat)],
+    ];
+    if (with33) rows.push(['- 3.3% 원천징수 (정산액 기준)', '-' + fmt(km.tax33)]);
+    rows.push(['최종 예상 실수령액', fmt(km.net) + '원']);
+
+    document.getElementById('kmongBreakdown').innerHTML = rows.map((r, idx) =>
+      `<tr class="${idx === rows.length - 1 ? 'total' : ''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`
+    ).join('');
+  }
+
+  function applyToQuote() {
+    items = [{
+      name: document.getElementById('qProject').value || '프로젝트 용역',
+      qty: 1,
+      price: Math.round(lastKmongPrice)
+    }];
+    renderItemsEditor();
+    renderQuote();
+  }
+
+  function renderItemsEditor() {
+    const box = document.getElementById('itemsContainer');
+    box.innerHTML = items.map((it, i) => `
+      <div class="item-row">
+        <input type="text" value="${it.name.replace(/"/g, '&quot;')}" oninput="items[${i}].name=this.value;renderQuote()" placeholder="항목명" />
+        <input type="number" value="${it.qty}" min="1" oninput="items[${i}].qty=Math.max(1,Number(this.value)||1);renderQuote()" />
+        <input type="number" value="${it.price}" min="0" step="1000" oninput="items[${i}].price=Math.max(0,Number(this.value)||0);renderQuote()" />
+        <button class="btn btn-outline btn-sm" onclick="removeItem(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function addItem() {
+    items.push({ name: '추가 작업 항목', qty: 1, price: 100000 });
+    renderItemsEditor();
+    renderQuote();
+  }
+
+  function removeItem(i) {
+    if (items.length <= 1) return;
+    items.splice(i, 1);
+    renderItemsEditor();
+    renderQuote();
+  }
+
+  function renderQuote() {
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    document.getElementById('pvProject').textContent = document.getElementById('qProject').value;
+    document.getElementById('pvIssueDate').textContent = `견적일자: ${dateStr}`;
+    document.getElementById('pvValid').textContent = `유효기간: ${document.getElementById('qDate').value}`;
+    document.getElementById('pvPeriod').textContent = `작업기간: ${document.getElementById('qPeriod').value}`;
+    document.getElementById('pvClient').textContent = document.getElementById('qClient').value;
+    document.getElementById('pvSupplier').textContent = document.getElementById('qSupplier').value;
+    document.getElementById('pvNotes').textContent = document.getElementById('qNotes').value;
+
+    const sum = items.reduce((a, it) => a + it.qty * it.price, 0);
+    const vatMode = document.getElementById('qVatMode').value;
+    let supply = sum, vat = 0, grand = sum;
+    if (vatMode === 'excluded') {
+      vat = Math.round(sum * 0.1);
+      grand = sum + vat;
+    } else if (vatMode === 'included') {
+      supply = Math.round(sum / 1.1);
+      vat = sum - supply;
+      grand = sum;
+    }
+
+    const bodyRows = items.map(it => `
+      <tr>
+        <td>${it.name}</td>
+        <td>${it.qty}</td>
+        <td>${fmt(it.price)}</td>
+        <td>${fmt(it.qty * it.price)}</td>
+      </tr>
+    `).join('');
+
+    const summaryRows = vatMode === 'exempt'
+      ? `<tr><td colspan="3" style="text-align:right;font-weight:700;">합계 (부가세 없음)</td><td style="font-weight:800;">${fmt(grand)}원</td></tr>`
+      : `<tr><td colspan="3" style="text-align:right;">공급가액</td><td>${fmt(supply)}원</td></tr>
+         <tr><td colspan="3" style="text-align:right;">부가세 (10%)</td><td>${fmt(vat)}원</td></tr>
+         <tr><td colspan="3" style="text-align:right;font-weight:700;">총 합계 (VAT 포함)</td><td style="font-weight:800;">${fmt(grand)}원</td></tr>`;
+
+    document.getElementById('pvItemsBody').innerHTML = bodyRows + summaryRows;
+    document.getElementById('pvGrandTotal').textContent =
+      `${fmt(grand)}원 (${vatMode === 'exempt' ? 'VAT 없음' : 'VAT 포함'})`;
+  }
+
+  renderItemsEditor();
+  renderQuote();
+  recalc();
+</script>
+</body>
+</html>
