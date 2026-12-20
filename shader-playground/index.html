@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Godot 4 & Unity 2D/UI Shader Playground (Free 6 Live Demo) — KUROStudio</title>
+<meta name="description" content="Test 6 free 2D & UI shaders live in WebGL2: Pixel Outline, Hit Flash, Edge Dissolve, Hologram Foil, Chromatic Glitch, and UI Shine Sweep. Zero server upload." />
+<style>
+  :root { --bg:#0d1018; --panel:#161b28; --line:#28324a; --text:#eef2ff; --muted:#95a5c6; --accent:#63e6be; --accent2:#748ffc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { margin:0; font-size:1.15rem; }
+  header p { margin:4px 0 0; font-size:.86rem; color:var(--muted); }
+  .nav-links { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:.85rem; font-weight:600; border:1px solid var(--line); color:var(--text); background:#1d2436; cursor:pointer; }
+  .btn.primary { background:linear-gradient(135deg,#20c997,#3b5bdb); border:none; color:#fff; }
+  main { max-width:1180px; margin:20px auto; padding:0 18px; display:grid; grid-template-columns:1.15fr 1fr; gap:18px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .tab { padding:9px 8px; border-radius:8px; border:1px solid var(--line); background:#111622; color:var(--muted); font-size:.82rem; font-weight:600; cursor:pointer; text-align:center; }
+  .tab.active { border-color:var(--accent); color:var(--accent); background:#13242b; }
+  canvas { width:100%; aspect-ratio:4/3; border-radius:10px; background:repeating-conic-gradient(#1b2131 0% 25%, #141926 0% 50%) 50% / 24px 24px; border:1px solid var(--line); display:block; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin:12px 0 6px; font-size:.86rem; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .upload-bar { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; font-size:.82rem; color:var(--muted); }
+  pre { background:#0b0e15; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:.78rem; line-height:1.45; max-height:290px; color:#d8e2ff; }
+  .cta-box { margin-top:14px; padding:14px; border-radius:12px; background:linear-gradient(135deg,rgba(32,201,151,.14),rgba(116,143,252,.16)); border:1px solid #2e4a5b; }
+  .cta-box h3 { margin:0 0 6px; font-size:.98rem; color:var(--accent); }
+  .cta-box p { margin:0 0 10px; font-size:.84rem; color:var(--muted); line-height:1.45; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Godot 4 &amp; Unity 2D/UI Shader Playground [No AI]</h1>
+    <p>Live WebGL2 preview of 6 free shaders — 100% browser-local, zero server upload</p>
+  </div>
+  <div class="nav-links">
+    <a class="btn" href="../">All Web Tools</a>
+    <a class="btn primary" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Get Full 18-Shader Pack ($6.99)</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="tabs" id="shaderTabs">
+      <button class="tab active" data-id="0">01. Pixel Outline</button>
+      <button class="tab" data-id="1">02. Hit Flash</button>
+      <button class="tab" data-id="2">03. Edge Dissolve</button>
+      <button class="tab" data-id="3">04. Hologram Foil</button>
+      <button class="tab" data-id="4">05. Chromatic Glitch</button>
+      <button class="tab" data-id="5">06. UI Shine Sweep</button>
+    </div>
+    <canvas id="glCanvas" width="640" height="480"></canvas>
+    <div class="upload-bar">
+      <label class="btn" style="padding:6px 10px;">
+        Test Your PNG Sprite
+        <input type="file" id="spriteInput" accept="image/png,image/webp" hidden />
+      </label>
+      <button class="btn" id="resetSprite" style="padding:6px 10px;">Reset Sample Gem</button>
+      <span>All rendering runs locally in WebGL2.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row"><strong>Uniform Controls</strong><span id="shaderDesc" style="color:var(--muted);font-size:.8rem;"></span></div>
+    <div class="row"><label for="p1" id="p1Label">Intensity / Width</label><span id="p1Val">0.55</span></div>
+    <input id="p1" type="range" min="0" max="1" step="0.01" value="0.55" />
+    <div class="row"><label for="p2" id="p2Label">Speed / Scale</label><span id="p2Val">0.50</span></div>
+    <input id="p2" type="range" min="0" max="1" step="0.01" value="0.50" />
+
+    <div class="row" style="margin-top:16px;">
+      <strong>Engine Snippet</strong>
+      <div>
+        <button class="btn" id="btnGodot" style="padding:4px 10px;border-color:var(--accent);color:var(--accent);">Godot 4</button>
+        <button class="btn" id="btnUnity" style="padding:4px 10px;">Unity</button>
+      </div>
+    </div>
+    <pre id="codeBox"></pre>
+
+    <div class="cta-box">
+      <h3>Unlock All 18 Production Shaders + .tres Presets</h3>
+      <p>Includes Water Ripple, Wind Sway, 4-Color Palette Swap, Retro CRT, 2D Drop Shadow, Burning Card, Shockwave, Frosted Blur, Gradient Map, Radial Cooldown, Mosaic &amp; Aurora Aura.</p>
+      <div class="nav-links">
+        <a class="btn primary" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi ($6.99)</a>
+        <a class="btn" href="https://kurotem.booth.pm/" target="_blank" rel="noopener">BOOTH (¥980)</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SHADERS = [
+  { name: "01. Pixel Outline", desc: "8-way crisp pixel-art outline", p1: "Outline Width", p2: "Gold Hue Shift",
+    godot: `shader_type canvas_item;\nuniform vec4 outline_color : source_color = vec4(1.0, 0.88, 0.28, 1.0);\nuniform float outline_width : hint_range(0.0, 6.0, 0.5) = 2.0;\nvoid fragment() {\n  vec4 col = texture(TEXTURE, UV);\n  vec2 px = TEXTURE_PIXEL_SIZE * outline_width;\n  float a = max(max(texture(TEXTURE, UV+vec2(px.x,0)).a, texture(TEXTURE, UV-vec2(px.x,0)).a),\n                max(texture(TEXTURE, UV+vec2(0,px.y)).a, texture(TEXTURE, UV-vec2(0,px.y)).a));\n  COLOR = mix(col, outline_color, clamp(a - col.a, 0.0, 1.0));\n}`,
+    unity: `Shader "KuroTools/2D/01_outline_pixel" {\n  Properties { _MainTex("Sprite",2D)="white"{} _OutlineColor("Color",Color)=(1,0.88,0.28,1) _OutlineWidth("Width",Range(0,6))=2 }\n  // Full CGPROGRAM included in pack\n}` },
+  { name: "02. Hit Flash", desc: "Damage flash preserving alpha", p1: "Flash Amount", p2: "Pulse Speed",
+    godot: `shader_type canvas_item;\nuniform vec4 flash_color : source_color = vec4(1.0);\nuniform float flash_amount : hint_range(0.0, 1.0) = 0.75;\nvoid fragment() {\n  vec4 col = texture(TEXTURE, UV);\n  col.rgb = mix(col.rgb, flash_color.rgb, flash_amount);\n  COLOR = col;\n}`,
+    unity: `Shader "KuroTools/2D/02_hit_flash" {\n  Properties { _MainTex("Sprite",2D)="white"{} _FlashColor("Color",Color)=(1,1,1,1) _FlashAmount("Amount",Range(0,1))=0.75 }\n}` },
+  { name: "03. Edge Dissolve", desc: "Procedural value-noise burn edge", p1: "Dissolve Progress", p2: "Noise Scale",
+    godot: `shader_type canvas_item;\nuniform float progress : hint_range(0.0, 1.0) = 0.42;\nuniform float edge_width : hint_range(0.0, 0.25) = 0.08;\nuniform vec4 edge_color : source_color = vec4(1.0, 0.45, 0.1, 1.0);\n// Procedural hash21/vnoise included — zero noise texture needed`,
+    unity: `Shader "KuroTools/2D/03_dissolve_noise" {\n  Properties { _MainTex("Sprite",2D)="white"{} _Progress("Progress",Range(0,1))=0.42 _EdgeColor("Edge",Color)=(1,0.45,0.1,1) }\n}` },
+  { name: "04. Hologram Foil", desc: "Rainbow foil + scanlines", p1: "Foil Strength", p2: "Animation Speed",
+    godot: `shader_type canvas_item;\nuniform float foil_strength : hint_range(0.0, 1.0) = 0.55;\nuniform float speed : hint_range(0.0, 5.0) = 1.4;\nvoid fragment() {\n  vec4 col = texture(TEXTURE, UV);\n  vec3 rainbow = 0.5 + 0.5 * cos(UV.x*3.5 + UV.y*2.0 + TIME*speed + vec3(0,2.09,4.18));\n  col.rgb = mix(col.rgb, col.rgb*0.5 + rainbow*0.85, foil_strength);\n  COLOR = col;\n}`,
+    unity: `Shader "KuroTools/2D/04_hologram_foil" {\n  Properties { _MainTex("Sprite",2D)="white"{} _FoilStrength("Foil",Range(0,1))=0.55 _Speed("Speed",Range(0,5))=1.4 }\n}` },
+  { name: "05. Chromatic Glitch", desc: "Tearing + RGB aberration", p1: "Glitch Power", p2: "Jitter Speed",
+    godot: `shader_type canvas_item;\nuniform float glitch_power : hint_range(0.0, 0.08) = 0.025;\nuniform float speed : hint_range(0.5, 20.0) = 6.0;\n// Horizontal band tearing + RGB offset`,
+    unity: `Shader "KuroTools/2D/05_chromatic_glitch" {\n  Properties { _MainTex("Sprite",2D)="white"{} _GlitchPower("Power",Range(0,0.08))=0.025 _Speed("Speed",Range(0.5,20))=6 }\n}` },
+  { name: "06. UI Shine Sweep", desc: "Diagonal specular sheen sweep", p1: "Shine Width", p2: "Sweep Speed",
+    godot: `shader_type canvas_item;\nuniform float shine_width : hint_range(0.02, 0.35) = 0.12;\nuniform float speed : hint_range(0.2, 4.0) = 0.9;\nvoid fragment() {\n  vec4 col = texture(TEXTURE, UV);\n  float pos = fract(TIME * speed) * 2.2 - 0.6;\n  float sheen = smoothstep(shine_width, 0.0, abs((UV.x + UV.y*0.6) - pos));\n  col.rgb += sheen * 0.75 * col.a;\n  COLOR = col;\n}`,
+    unity: `Shader "KuroTools/2D/06_ui_shine_sweep" {\n  Properties { _MainTex("Sprite",2D)="white"{} _ShineWidth("Width",Range(0.02,0.35))=0.12 _Speed("Speed",Range(0.2,4))=0.9 }\n}` }
+];
+
+let activeIdx = 0, engine = "godot";
+const canvas = document.getElementById("glCanvas");
+const gl = canvas.getContext("webgl2", { premultipliedAlpha: false, alpha: true });
+
+const vsSrc = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main() { vUv = aPos * 0.5 + 0.5; vUv.y = 1.0 - vUv.y; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const fsSrc = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform int uMode;
+uniform float uTime, uP1, uP2;
+
+float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x), mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x), f.y); }
+
+void main() {
+  vec4 col = texture(uTex, vUv);
+  if (uMode == 0) {
+    vec2 px = uTexel * (1.0 + uP1 * 5.0);
+    float a = 0.0;
+    for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) if(x!=0||y!=0) a=max(a, texture(uTex, vUv+vec2(float(x),float(y))*px).a);
+    vec3 oc = mix(vec3(1.0,0.88,0.28), vec3(0.35,0.95,0.82), uP2);
+    fragColor = mix(col, vec4(oc,1.0), clamp(a-col.a,0.0,1.0));
+  } else if (uMode == 1) {
+    float pulse = mix(uP1, uP1 * (0.5 + 0.5*sin(uTime*8.0)), uP2);
+    col.rgb = mix(col.rgb, vec3(1.0), pulse);
+    fragColor = col;
+  } else if (uMode == 2) {
+    float n = vnoise(vUv * (6.0 + uP2 * 24.0));
+    float mask = step(uP1, n);
+    float edge = smoothstep(uP1, uP1 + 0.09, n);
+    col.rgb = mix(vec3(1.0,0.45,0.1), col.rgb, edge);
+    col.a *= mask; fragColor = col;
+  } else if (uMode == 3) {
+    float diag = vUv.x*3.5 + vUv.y*2.0 + uTime*(0.4+uP2*3.0);
+    vec3 rb = 0.5 + 0.5*cos(diag + vec3(0.0,2.094,4.188));
+    float scan = 0.85 + 0.15*sin(vUv.y*90.0 + uTime*4.0);
+    col.rgb = mix(col.rgb, col.rgb*0.5 + rb*0.85, uP1) * scan;
+    fragColor = col;
+  } else if (uMode == 4) {
+    float t = floor(uTime * (2.0 + uP2 * 16.0));
+    float band = sin(vUv.y * 28.0 + t * 3.7);
+    float p = uP1 * 0.06;
+    float tear = step(0.75, abs(band)) * p * sign(band);
+    float r = texture(uTex, vUv + vec2(tear + p*0.4, 0.0)).r;
+    float g = texture(uTex, vUv + vec2(tear, 0.0)).g;
+    float b = texture(uTex, vUv + vec2(tear - p*0.4, 0.0)).b;
+    float a = texture(uTex, vUv + vec2(tear, 0.0)).a;
+    fragColor = vec4(r,g,b,a);
+  } else {
+    float pos = fract(uTime * (0.25 + uP2 * 2.0)) * 2.2 - 0.6;
+    float sheen = smoothstep(0.03 + uP1*0.25, 0.0, abs((vUv.x + vUv.y*0.6) - pos));
+    col.rgb += vec3(1.0,0.98,0.86) * sheen * 0.78 * col.a;
+    fragColor = col;
+  }
+}`;
+
+function compile(type, src){ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+gl.linkProgram(prog); gl.useProgram(prog);
+
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const tex = gl.createTexture();
+let texW = 256, texH = 256;
+function makeDefaultSprite() {
+  const c = document.createElement("canvas"); c.width=256; c.height=256;
+  const x = c.getContext("2d");
+  x.clearRect(0,0,256,256);
+  const g = x.createLinearGradient(60,30,190,220);
+  g.addColorStop(0,"#74c0fc"); g.addColorStop(0.5,"#4dabf7"); g.addColorStop(1,"#5c7cfa");
+  x.fillStyle = g;
+  x.beginPath(); x.moveTo(128,28); x.lineTo(212,128); x.lineTo(128,228); x.lineTo(44,128); x.closePath(); x.fill();
+  x.fillStyle = "#ffe066"; x.beginPath(); x.arc(128,128,36,0,Math.PI*2); x.fill();
+  uploadCanvasTex(c);
+}
+function uploadCanvasTex(img) {
+  texW = img.width; texH = img.height;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+}
+makeDefaultSprite();
+
+function refreshUI() {
+  const s = SHADERS[activeIdx];
+  document.getElementById("shaderDesc").textContent = s.desc;
+  document.getElementById("p1Label").textContent = s.p1;
+  document.getElementById("p2Label").textContent = s.p2;
+  document.getElementById("codeBox").textContent = s[engine];
+  document.querySelectorAll(".tab").forEach((el,i)=>el.classList.toggle("active", i===activeIdx));
+}
+document.getElementById("shaderTabs").addEventListener("click", e => {
+  if(e.target.dataset.id!==undefined){ activeIdx=+e.target.dataset.id; refreshUI(); }
+});
+document.getElementById("btnGodot").onclick = () => { engine="godot"; refreshUI(); };
+document.getElementById("btnUnity").onclick = () => { engine="unity"; refreshUI(); };
+document.getElementById("p1").oninput = e => document.getElementById("p1Val").textContent = (+e.target.value).toFixed(2);
+document.getElementById("p2").oninput = e => document.getElementById("p2Val").textContent = (+e.target.value).toFixed(2);
+document.getElementById("resetSprite").onclick = makeDefaultSprite;
+document.getElementById("spriteInput").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const img = new Image(); img.onload = () => uploadCanvasTex(img); img.src = URL.createObjectURL(f);
+};
+refreshUI();
+
+gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+function loop(ts) {
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1i(gl.getUniformLocation(prog,"uMode"), activeIdx);
+  gl.uniform1f(gl.getUniformLocation(prog,"uTime"), ts * 0.001);
+  gl.uniform1f(gl.getUniformLocation(prog,"uP1"), +document.getElementById("p1").value);
+  gl.uniform1f(gl.getUniformLocation(prog,"uP2"), +document.getElementById("p2").value);
+  gl.uniform2f(gl.getUniformLocation(prog,"uTexel"), 1/texW, 1/texH);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
