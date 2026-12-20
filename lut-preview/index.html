@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D LUT (.cube) 실시간 미리보기 | KURO Webtools</title>
+  <meta name="description" content="브라우저에서 서버 업로드 없이 .cube 3D LUT 파일을 즉시 적용하고 Before/After 스플릿 비교 및 PNG로 저장하는 무료 웹툴입니다." />
+  <style>
+    :root { --bg:#0d1017; --card:#161b26; --line:#293246; --text:#eef2f8; --muted:#95a3bd; --acc:#7c9cff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:980px; margin:0 auto; padding:24px 16px 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+    h1 { font-size:22px; margin:0; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .back { color:var(--acc); text-decoration:none; font-size:14px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; align-items:end; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    select, input[type=file], input[type=range], button { width:100%; }
+    select, button { background:#1f2737; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:14px; cursor:pointer; }
+    button.primary { background:var(--acc); color:#0b1020; border:none; font-weight:700; }
+    .canvas-box { position:relative; background:#090b10; border:1px solid var(--line); border-radius:12px; overflow:hidden; text-align:center; }
+    canvas { max-width:100%; height:auto; display:block; margin:0 auto; }
+    .cta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg,#1b2336,#141925); border:1px solid #354466; border-radius:14px; padding:16px; }
+    .cta a { background:var(--acc); color:#0b1020; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:14px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🎨 .cube 3D LUT 실시간 미리보기</h1>
+      <div class="sub">100% 브라우저 로컬 처리 · 사진/영상 스틸컷에 .cube 파일이나 내장 프리셋을 즉시 입혀 비교하세요.</div>
+    </div>
+    <a class="back" href="../">← KURO Webtools 홈</a>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <div>
+        <label>1. 이미지 업로드 (또는 샘플 유지)</label>
+        <input type="file" id="imgInput" accept="image/*" />
+      </div>
+      <div>
+        <label>2. 내장 프리셋 선택</label>
+        <select id="presetSelect">
+          <option value="none">원본 (Original)</option>
+          <option value="teal_orange">01. Teal & Orange Cinema</option>
+          <option value="golden_hour">05. Golden Hour Glow</option>
+          <option value="cyber_neon">07. Cyber Neon Night</option>
+          <option value="cold_mist">13. Cold Mist Thriller</option>
+          <option value="noir_bw">14. Obsidian Noir B&W</option>
+          <option value="vrc_rescue">17. VRC Highlight Recovery</option>
+        </select>
+      </div>
+      <div>
+        <label>또는 .cube 파일 직접 불러오기</label>
+        <input type="file" id="cubeInput" accept=".cube" />
+      </div>
+      <div>
+        <label>적용 강도: <span id="strVal">100%</span></label>
+        <input type="range" id="strength" min="0" max="100" value="100" />
+      </div>
+      <div>
+        <label>비포/애프터 분할선: <span id="splitVal">50%</span></label>
+        <input type="range" id="splitPos" min="0" max="100" value="50" />
+      </div>
+      <div>
+        <button class="primary" id="saveBtn">보정본 PNG 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel canvas-box">
+    <canvas id="cv" width="960" height="540"></canvas>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong>18종 시네마틱 3D LUT 풀팩 (.cube + 1024×32 Unity/OBS PNG)</strong>
+      <div class="sub">Premiere · DaVinci · CapCut · OBS · VRChat 겸용 (No AI · 상업적 이용 가능)</div>
+    </div>
+    <a href="https://kurotem.booth.pm" target="_blank" rel="noopener">스토어에서 전체 팩 보기 →</a>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let srcCanvas = document.createElement('canvas');
+let srcCtx = srcCanvas.getContext('2d');
+let customCube = null;
+
+function drawDefaultScene() {
+  const w = 960, h = 540;
+  srcCanvas.width = w; srcCanvas.height = h;
+  const g = srcCtx.createLinearGradient(0, 0, 0, h * 0.65);
+  g.addColorStop(0, '#36548a'); g.addColorStop(0.6, '#b87664'); g.addColorStop(1, '#f2b872');
+  srcCtx.fillStyle = g; srcCtx.fillRect(0, 0, w, h);
+  const sun = srcCtx.createRadialGradient(w*0.72, h*0.35, 10, w*0.72, h*0.35, 130);
+  sun.addColorStop(0, 'rgba(255,250,220,1)'); sun.addColorStop(1, 'rgba(255,190,110,0)');
+  srcCtx.fillStyle = sun; srcCtx.fillRect(0, 0, w, h);
+  srcCtx.fillStyle = '#243740';
+  srcCtx.beginPath(); srcCtx.moveTo(0, h*0.62);
+  for(let x=0;x<=w;x+=20) srcCtx.lineTo(x, h*0.58 + Math.sin(x*0.01)*28);
+  srcCtx.lineTo(w, h); srcCtx.lineTo(0, h); srcCtx.fill();
+  srcCtx.fillStyle = '#2d4728';
+  srcCtx.beginPath(); srcCtx.moveTo(0, h*0.74);
+  for(let x=0;x<=w;x+=20) srcCtx.lineTo(x, h*0.72 + Math.cos(x*0.015)*14);
+  srcCtx.lineTo(w, h); srcCtx.lineTo(0, h); srcCtx.fill();
+}
+
+function clamp01(v){ return v<0?0:v>1?1:v; }
+
+function applyPresetPixel(r, g, b, mode) {
+  if (mode === 'none') return [r, g, b];
+  if (mode === 'teal_orange') {
+    const l = 0.2126*r + 0.7152*g + 0.0722*b;
+    const s = Math.pow(clamp01((0.5 - l)*2), 1.4);
+    const h = Math.pow(clamp01((l - 0.5)*2), 1.4);
+    return [clamp01(r*1.04 - 0.03*s + 0.07*h), clamp01(g*1.01 + 0.02*s + 0.02*h), clamp01(b*0.96 + 0.06*s - 0.04*h)];
+  }
+  if (mode === 'golden_hour') {
+    return [clamp01(Math.pow(r*1.06+0.015, 0.94)), clamp01(Math.pow(g*1.01+0.01, 0.98)), clamp01(Math.pow(b*0.88, 1.07))];
+  }
+  if (mode === 'cyber_neon') {
+    const l = 0.2126*r + 0.7152*g + 0.0722*b;
+    const s = clamp01(1 - l*2);
+    return [clamp01(r*1.02 + 0.06*(1-s)), clamp01(g*0.98 + 0.03*s), clamp01(b*1.08 + 0.07)];
+  }
+  if (mode === 'cold_mist') {
+    const l = 0.2126*r + 0.7152*g + 0.0722*b;
+    return [clamp01((l + (r-l)*0.72)*0.94 + 0.02), clamp01((l + (g-l)*0.72)*0.97 + 0.025), clamp01((l + (b-l)*0.72)*1.03 + 0.04)];
+  }
+  if (mode === 'noir_bw') {
+    const l = clamp01(0.2126*r + 0.7152*g + 0.0722*b);
+    const c = clamp01(l + 0.28 * ((l-0.5)*(1 - Math.abs(l-0.5)*2)));
+    return [c, c, c];
+  }
+  if (mode === 'vrc_rescue') {
+    const roll = v => v > 0.62 ? 0.62 + (v-0.62)*(1 - 0.55*((v-0.62)/0.38)) : v;
+    return [clamp01(roll(r)*0.98+0.015), clamp01(roll(g)*0.98+0.015), clamp01(roll(b)*0.98+0.015)];
+  }
+  return [r, g, b];
+}
+
+function sampleCube(r, g, b, cube) {
+  const N = cube.size - 1;
+  const x = clamp01(r)*N, y = clamp01(g)*N, z = clamp01(b)*N;
+  const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z);
+  const x1 = Math.min(x0+1, N), y1 = Math.min(y0+1, N), z1 = Math.min(z0+1, N);
+  const fx = x-x0, fy = y-y0, fz = z-z0;
+  const idx = (ix,iy,iz) => ((iz*cube.size + iy)*cube.size + ix)*3;
+  const d = cube.data;
+  const out = [0,0,0];
+  for(let c=0;c<3;c++){
+    const c000=d[idx(x0,y0,z0)+c], c100=d[idx(x1,y0,z0)+c];
+    const c010=d[idx(x0,y1,z0)+c], c110=d[idx(x1,y1,z0)+c];
+    const c001=d[idx(x0,y0,z1)+c], c101=d[idx(x1,y0,z1)+c];
+    const c011=d[idx(x0,y1,z1)+c], c111=d[idx(x1,y1,z1)+c];
+    const c00=c000*(1-fx)+c100*fx, c10=c010*(1-fx)+c110*fx;
+    const c01=c001*(1-fx)+c101*fx, c11=c011*(1-fx)+c111*fx;
+    const c0=c00*(1-fy)+c10*fy, c1=c01*(1-fy)+c11*fy;
+    out[c] = c0*(1-fz)+c1*fz;
+  }
+  return out;
+}
+
+function render(fullOnly=false) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  cv.width = w; cv.height = h;
+  const src = srcCtx.getImageData(0, 0, w, h);
+  const dst = ctx.createImageData(w, h);
+  const str = Number(document.getElementById('strength').value)/100;
+  const splitX = fullOnly ? 0 : Math.round(w * (Number(document.getElementById('splitPos').value)/100));
+  const mode = document.getElementById('presetSelect').value;
+  document.getElementById('strVal').textContent = Math.round(str*100) + '%';
+  document.getElementById('splitVal').textContent = document.getElementById('splitPos').value + '%';
+
+  const sd = src.data, dd = dst.data;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i = (y*w + x)*4;
+      const r = sd[i]/255, g = sd[i+1]/255, b = sd[i+2]/255;
+      if (!fullOnly && x < splitX) {
+        dd[i]=sd[i]; dd[i+1]=sd[i+1]; dd[i+2]=sd[i+2]; dd[i+3]=255;
+      } else {
+        const res = customCube ? sampleCube(r,g,b,customCube) : applyPresetPixel(r,g,b,mode);
+        dd[i] = Math.round((r*(1-str) + res[0]*str)*255);
+        dd[i+1] = Math.round((g*(1-str) + res[1]*str)*255);
+        dd[i+2] = Math.round((b*(1-str) + res[2]*str)*255);
+        dd[i+3] = 255;
+      }
+    }
+  }
+  ctx.putImageData(dst, 0, 0);
+  if (!fullOnly && splitX > 0 && splitX < w) {
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, h); ctx.stroke();
+  }
+}
+
+document.getElementById('imgInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1280/Math.max(img.width, img.height));
+    srcCanvas.width = Math.round(img.width*scale);
+    srcCanvas.height = Math.round(img.height*scale);
+    srcCtx.drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+    render();
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+document.getElementById('cubeInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  const text = await f.text();
+  let size = 33;
+  const nums = [];
+  for(const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if(!t || t.startsWith('#') || t.startsWith('TITLE') || t.startsWith('DOMAIN')) continue;
+    if(t.startsWith('LUT_3D_SIZE')) { size = parseInt(t.split(/\s+/)[1], 10); continue; }
+    const p = t.split(/\s+/).map(Number);
+    if(p.length >= 3 && !Number.isNaN(p[0])) nums.push(p[0], p[1], p[2]);
+  }
+  if(nums.length === size*size*size*3) {
+    customCube = { size, data: new Float32Array(nums) };
+    render();
+  } else {
+    alert('.cube 3D LUT 형식을 읽지 못했습니다.');
+  }
+});
+
+document.getElementById('presetSelect').addEventListener('change', () => { customCube = null; render(); });
+document.getElementById('strength').addEventListener('input', () => render());
+document.getElementById('splitPos').addEventListener('input', () => render());
+document.getElementById('saveBtn').addEventListener('click', () => {
+  render(true);
+  const a = document.createElement('a');
+  a.download = 'lut-graded.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  render(false);
+});
+
+drawDefaultScene();
+render();
+</script>
+</body>
+</html>
