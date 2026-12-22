@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free BMFont &amp; Pixel Bitmap Font Live Tester — Damage Number Animator | KUROStudio</title>
+  <meta name="description" content="Test AngelCode BMFont (.fnt + .png) pixel bitmap fonts directly in your browser with zero server uploads. Crisp integer scaling (1x-6x), RPG damage number bounce animation, background contrast checks, color tint, and PNG export." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free BMFont &amp; Pixel Bitmap Font Live Tester | KUROStudio" />
+  <meta property="og:description" content="Browser-local .fnt + .png bitmap font tester for Godot, Unity, and indie games. Integer scaling, damage popup animation, and PNG export." />
+  <meta property="og:url" content="https://karxion.github.io/kuro-webtools/bmfont-tester/" />
+  <link rel="canonical" href="https://karxion.github.io/kuro-webtools/bmfont-tester/" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --gold: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 14px 48px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .back-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel);
+    }
+    .back-link:hover { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    label.field {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    label.field span.lbl { display: block; margin-bottom: 5px; color: #cbd5e1; font-weight: 600; }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .dropzone {
+      border: 1.5px dashed #475569;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.55);
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .dropzone strong { color: var(--text); display: block; margin-bottom: 3px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    button.chip, button.btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color .12s ease, transform .08s ease;
+    }
+    button.chip:hover, button.btn:hover { border-color: var(--accent); }
+    button.chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    button.btn.primary:hover { background: #0369a1; }
+    .swatches { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active { border-color: var(--accent); transform: scale(1.08); }
+    .swatch.checker {
+      background-image: linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: #1e293b;
+    }
+    .stage-wrap {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #14121d;
+    }
+    canvas#preview {
+      display: block;
+      width: 100%;
+      height: 320px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .status strong { color: var(--good); }
+    .cta-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .cta-item {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      transition: border-color .12s ease, transform .12s ease;
+    }
+    .cta-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .cta-item .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .cta-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .cta-item span { font-size: 12px; color: var(--muted); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🔤 BMFont &amp; Pixel Font Live Tester</h1>
+        <p>100% browser-local AngelCode <code>.fnt</code> + <code>.png</code> tester for Godot 4, Unity &amp; RPG UIs. Zero uploads.</p>
+      </div>
+      <a class="back-link" href="../index.html">← All Free Tools</a>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Load Font (Optional)</h2>
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <strong>Drop .fnt + .png files here</strong>
+          or click to browse (supports text &amp; XML BMFont)
+          <input id="fileInput" type="file" accept=".fnt,.xml,.png" multiple hidden />
+        </div>
+        <div class="status" id="fontStatus">Using built-in <strong>5×7 Pixel Demo</strong> (ASCII 32–126)</div>
+
+        <h2 style="margin-top:16px;">2. Text &amp; Presets</h2>
+        <div class="chips">
+          <button class="chip" data-preset="CRIT! -128&#10;+42 HEAL&#10;HP 85/100">Combat HUD</button>
+          <button class="chip" data-preset="LEVEL UP!&#10;ATK +12  DEF +8&#10;GOLD: 9,450">Level Up</button>
+          <button class="chip" data-preset="ABCDEFGHIJKLM&#10;NOPQRSTUVWXYZ&#10;0123456789 !?+-">Glyph Check</button>
+        </div>
+        <label class="field">
+          <span class="lbl">Preview Text</span>
+          <textarea id="previewText">CRIT! -128
++42 HEAL
+HP 85/100</textarea>
+        </label>
+
+        <h2>3. Scale &amp; Spacing</h2>
+        <label class="field">
+          <span class="lbl">Integer Scale</span>
+          <div class="chips" id="scaleChips">
+            <button class="chip" data-scale="1">1×</button>
+            <button class="chip" data-scale="2">2×</button>
+            <button class="chip" data-scale="3">3×</button>
+            <button class="chip active" data-scale="4">4×</button>
+            <button class="chip" data-scale="6">6×</button>
+          </div>
+        </label>
+        <div class="row2">
+          <label class="field">
+            <span class="lbl">Letter Spacing (px)</span>
+            <input id="letterSpace" type="number" value="0" min="-4" max="12" />
+          </label>
+          <label class="field">
+            <span class="lbl">Line Gap (px)</span>
+            <input id="lineGap" type="number" value="4" min="0" max="24" />
+          </label>
+        </div>
+        <div class="row2">
+          <label class="field">
+            <span class="lbl">Tint Color</span>
+            <input id="tintColor" type="color" value="#ffffff" style="height:34px;padding:2px;background:#162032;border:1px solid #334155;border-radius:8px;width:100%;" />
+          </label>
+          <label class="field">
+            <span class="lbl">Animation</span>
+            <select id="animMode">
+              <option value="none">Static</option>
+              <option value="bounce" selected>Damage Bounce</option>
+              <option value="float">Floating Popup</option>
+              <option value="shake">Crit Shake</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="lbl">Background Contrast</span>
+          <div class="swatches" id="bgSwatches">
+            <button class="swatch active" data-bg="#14121d" title="Dungeon Dark" style="background:#14121d"></button>
+            <button class="swatch" data-bg="#2a2f3a" title="Stone Slate" style="background:#2a2f3a"></button>
+            <button class="swatch" data-bg="#f3ebd8" title="Parchment Light" style="background:#f3ebd8"></button>
+            <button class="swatch" data-bg="#00b140" title="Chroma Green" style="background:#00b140"></button>
+            <button class="swatch checker" data-bg="checker" title="Transparent Checker"></button>
+          </div>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Live Integer-Scaled Preview</h2>
+        <div class="stage-wrap">
+          <canvas id="preview" width="600" height="320"></canvas>
+        </div>
+        <div class="stage-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="replayBtn">▶ Replay Bounce</button>
+            <button class="btn" id="outlineToggle">Toggle 1px Outline</button>
+            <button class="btn primary" id="exportBtn">⬇ Export PNG</button>
+          </div>
+          <div class="status" id="metricsInfo">Size: —</div>
+        </div>
+        <p class="hint">Tip: Select both the <code>.fnt</code> descriptor and its atlas <code>.png</code> together when browsing or dragging files. Files never leave your device.</p>
+      </div>
+    </div>
+
+    <div class="cta-grid">
+      <a class="cta-item" href="https://ko-fi.com/s/a12b9eef11" target="_blank" rel="noopener">
+        <span class="badge">STARTER · $1.49</span>
+        <strong>🧱 16×16 Dungeon Autotile Tileset</strong>
+        <span>2 themes, 52 tiles + Godot 4 .tres + Tiled .tsx + sample dungeon map.</span>
+      </a>
+      <a class="cta-item" href="https://ko-fi.com/s/7a6b943a54" target="_blank" rel="noopener">
+        <span class="badge">GODOT 4 · UNITY</span>
+        <strong>🧩 Cozy &amp; Deckbuilder 9-Slice UI Kit</strong>
+        <span>36 procedural pixel frames + Godot 4 StyleBoxTexture &amp; Theme .tres.</span>
+      </a>
+      <a class="cta-item" href="https://ko-fi.com/s/a0911591e4" target="_blank" rel="noopener">
+        <span class="badge">FREE 6 SHADERS</span>
+        <strong>✨ 2D/UI Production Shader Pack</strong>
+        <span>18 Godot/Unity shaders (hit flash, outline, dissolve, CRT, holo).</span>
+      </a>
+      <a class="cta-item" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">
+        <span class="badge">KUROSTUDIO SHOP</span>
+        <strong>☕ More Pixel &amp; Indie Game Packs</strong>
+        <span>Browse all [No AI] game assets, LUTs, SFX, and creator kits.</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Compact built-in 5x7 pixel font bitmap (ASCII 32-95 uppercase + digits + common symbols)
+    const BUILTIN_5X7 = {
+      ' ': [0,0,0,0,0,0,0], '!': [4,4,4,4,4,0,4], '"': [10,10,4,0,0,0,0], '#': [10,31,10,10,31,10,0],
+      '$': [4,15,20,14,5,30,4], '%': [24,25,2,4,8,19,3], '&': [12,18,20,8,21,18,13], "'": [4,4,8,0,0,0,0],
+      '(': [2,4,8,8,8,4,2], ')': [8,4,2,2,2,4,8], '*': [0,4,21,14,21,4,0], '+': [0,4,4,31,4,4,0],
+      ',': [0,0,0,0,4,4,8], '-': [0,0,0,31,0,0,0], '.': [0,0,0,0,0,12,12], '/': [1,1,2,4,8,16,16],
+      '0': [14,17,19,21,25,17,14], '1': [4,12,4,4,4,4,14], '2': [14,17,1,2,4,8,31], '3': [31,2,4,2,1,17,14],
+      '4': [2,6,10,18,31,2,2], '5': [31,16,30,1,1,17,14], '6': [6,8,16,30,17,17,14], '7': [31,1,2,4,8,8,8],
+      '8': [14,17,17,14,17,17,14], '9': [14,17,17,15,1,2,12], ':': [0,12,12,0,12,12,0], ';': [0,12,12,0,4,4,8],
+      '<': [2,4,8,16,8,4,2], '=': [0,0,31,0,31,0,0], '>': [8,4,2,1,2,4,8], '?': [14,17,1,2,4,0,4],
+      '@': [14,17,23,21,23,16,14], 'A': [14,17,17,31,17,17,17], 'B': [30,17,17,30,17,17,30], 'C': [14,17,16,16,16,17,14],
+      'D': [28,18,17,17,17,18,28], 'E': [31,16,16,30,16,16,31], 'F': [31,16,16,30,16,16,16], 'G': [14,17,16,23,17,17,15],
+      'H': [17,17,17,31,17,17,17], 'I': [14,4,4,4,4,4,14], 'J': [7,2,2,2,2,18,12], 'K': [17,18,20,24,20,18,17],
+      'L': [16,16,16,16,16,16,31], 'M': [17,27,21,21,17,17,17], 'N': [17,25,21,19,17,17,17], 'O': [14,17,17,17,17,17,14],
+      'P': [30,17,17,30,16,16,16], 'Q': [14,17,17,17,21,18,13], 'R': [30,17,17,30,20,18,17], 'S': [15,16,16,14,1,1,30],
+      'T': [31,4,4,4,4,4,4], 'U': [17,17,17,17,17,17,14], 'V': [17,17,17,17,17,10,4], 'W': [17,17,17,21,21,27,17],
+      'X': [17,17,10,4,10,17,17], 'Y': [17,17,10,4,4,4,4], 'Z': [31,1,2,4,8,16,31], '[': [14,8,8,8,8,8,14],
+      '\\': [16,16,8,4,2,1,1], ']': [14,2,2,2,2,2,14], '^': [4,10,17,0,0,0,0], '_': [0,0,0,0,0,0,31]
+    };
+
+    const canvas = document.getElementById('preview');
+    const ctx = canvas.getContext('2d');
+    const fontStatus = document.getElementById('fontStatus');
+    const metricsInfo = document.getElementById('metricsInfo');
+    const previewTextEl = document.getElementById('previewText');
+    const letterSpaceEl = document.getElementById('letterSpace');
+    const lineGapEl = document.getElementById('lineGap');
+    const tintColorEl = document.getElementById('tintColor');
+    const animModeEl = document.getElementById('animMode');
+
+    let state = {
+      scale: 4,
+      bg: '#14121d',
+      outline: true,
+      bmfont: null, // { face, lineHeight, chars: Map, image: HTMLImageElement }
+      animStart: performance.now(),
+      tintedCache: null,
+      tintedKey: ''
+    };
+
+    function parseBMFont(text) {
+      const trimmed = text.trim();
+      const chars = new Map();
+      let face = 'Custom BMFont';
+      let lineHeight = 10;
+
+      if (trimmed.startsWith('<')) {
+        const doc = new DOMParser().parseFromString(trimmed, 'text/xml');
+        const info = doc.querySelector('info');
+        if (info) face = info.getAttribute('face') || face;
+        const common = doc.querySelector('common');
+        if (common) lineHeight = parseInt(common.getAttribute('lineHeight') || '10', 10);
+        doc.querySelectorAll('char').forEach(el => {
+          const id = parseInt(el.getAttribute('id'), 10);
+          chars.set(id, {
+            id,
+            x: parseInt(el.getAttribute('x'), 10),
+            y: parseInt(el.getAttribute('y'), 10),
+            w: parseInt(el.getAttribute('width'), 10),
+            h: parseInt(el.getAttribute('height'), 10),
+            xoff: parseInt(el.getAttribute('xoffset') || '0', 10),
+            yoff: parseInt(el.getAttribute('yoffset') || '0', 10),
+            xadv: parseInt(el.getAttribute('xadvance') || '0', 10)
+          });
+        });
+      } else {
+        for (const raw of trimmed.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (line.startsWith('info ')) {
+            const m = line.match(/face="([^"]+)"/);
+            if (m) face = m[1];
+          } else if (line.startsWith('common ')) {
+            const m = line.match(/lineHeight=(\d+)/);
+            if (m) lineHeight = parseInt(m[1], 10);
+          } else if (line.startsWith('char ')) {
+            const get = k => {
+              const m = line.match(new RegExp('\\b' + k + '=(-?\\d+)'));
+              return m ? parseInt(m[1], 10) : 0;
+            };
+            const id = get('id');
+            chars.set(id, {
+              id, x: get('x'), y: get('y'), w: get('width'), h: get('height'),
+              xoff: get('xoffset'), yoff: get('yoffset'), xadv: get('xadvance')
+            });
+          }
+        }
+      }
+      return { face, lineHeight, chars };
+    }
+
+    function getTintedAtlas(img, color) {
+      const key = img.src.slice(0, 48) + '|' + color;
+      if (state.tintedKey === key && state.tintedCache) return state.tintedCache;
+      if (color.toLowerCase() === '#ffffff') {
+        state.tintedCache = img;
+        state.tintedKey = key;
+        return img;
+      }
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+      octx.globalCompositeOperation = 'multiply';
+      octx.fillStyle = color;
+      octx.fillRect(0, 0, off.width, off.height);
+      octx.globalCompositeOperation = 'destination-in';
+      octx.drawImage(img, 0, 0);
+      state.tintedCache = off;
+      state.tintedKey = key;
+      return off;
+    }
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList);
+      const fntFile = files.find(f => /\.(fnt|xml)$/i.test(f.name));
+      const pngFile = files.find(f => /\.png$/i.test(f.name));
+      if (!fntFile || !pngFile) {
+        fontStatus.innerHTML = 'Need both <strong>.fnt</strong> and <strong>.png</strong> selected together.';
+        return;
+      }
+      Promise.all([
+        fntFile.text(),
+        new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = rej;
+            img.src = r.result;
+          };
+          r.onerror = rej;
+          r.readAsDataURL(pngFile);
+        })
+      ]).then(([fntText, img]) => {
+        const parsed = parseBMFont(fntText);
+        if (parsed.chars.size === 0) {
+          fontStatus.innerHTML = 'Could not find glyph definitions in .fnt file.';
+          return;
+        }
+        state.bmfont = { ...parsed, image: img };
+        state.tintedCache = null;
+        state.animStart = performance.now();
+        fontStatus.innerHTML = `Loaded <strong>${parsed.face}</strong> (${parsed.chars.size} glyphs · ${img.width}×${img.height}px)`;
+      }).catch(() => {
+        fontStatus.innerHTML = 'Failed to read font files.';
+      });
+    }
+
+    function drawBackground() {
+      if (state.bg === 'checker') {
+        const s = 12;
+        for (let y = 0; y < canvas.height; y += s) {
+          for (let x = 0; x < canvas.width; x += s) {
+            ctx.fillStyle = ((x / s + y / s) % 2 === 0) ? '#1e293b' : '#334155';
+            ctx.fillRect(x, y, s, s);
+          }
+        }
+      } else {
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function render(now) {
+      drawBackground();
+      ctx.imageSmoothingEnabled = false;
+
+      const lines = (previewTextEl.value || '').split('\n');
+      const scale = state.scale;
+      const letterSpace = parseInt(letterSpaceEl.value || '0', 10);
+      const lineGap = parseInt(lineGapEl.value || '0', 10);
+      const tint = tintColorEl.value || '#ffffff';
+      const anim = animModeEl.value;
+      const t = (now - state.animStart) / 1000;
+
+      let lineH = state.bmfont ? state.bmfont.lineHeight : 8;
+      const totalH = lines.length * (lineH + lineGap) - lineGap;
+      let maxW = 0;
+
+      const lineWidths = lines.map(str => {
+        if (state.bmfont) {
+          let w = 0;
+          for (const ch of str) {
+            const g = state.bmfont.chars.get(ch.charCodeAt(0));
+            w += (g ? g.xadv : 4) + letterSpace;
+          }
+          return Math.max(0, w - letterSpace);
+        } else {
+          return Math.max(0, str.length * (6 + letterSpace) - letterSpace);
+        }
+      });
+      lineWidths.forEach(w => { if (w > maxW) maxW = w; });
+
+      metricsInfo.textContent = `Logical ${maxW}×${totalH}px → ${maxW * scale}×${totalH * scale}px (${scale}×)`;
+
+      const startY = Math.round((canvas.height - totalH * scale) / 2);
+
+      let charIndex = 0;
+      const atlas = state.bmfont ? getTintedAtlas(state.bmfont.image, tint) : null;
+
+      lines.forEach((str, li) => {
+        let curX = Math.round((canvas.width - lineWidths[li] * scale) / 2);
+        const baseY = startY + li * (lineH + lineGap) * scale;
+
+        for (const ch of str) {
+          let dy = 0;
+          let dx = 0;
+          if (anim === 'bounce') {
+            const phase = Math.max(0, t * 5 - charIndex * 0.14);
+            const hop = phase < Math.PI ? Math.sin(phase) : Math.abs(Math.sin(phase * 0.8)) * Math.exp(-(phase - Math.PI) * 1.1) * 0.45;
+            dy = -Math.round(hop * 14 * (scale / 3));
+          } else if (anim === 'float') {
+            dy = Math.round(Math.sin(t * 3.2 + charIndex * 0.45) * 4 * (scale / 3));
+          } else if (anim === 'shake') {
+            dx = Math.round(Math.sin(t * 50 + charIndex * 7) * 2);
+            dy = Math.round(Math.cos(t * 43 + charIndex * 5) * 2);
+          }
+
+          if (state.bmfont) {
+            const g = state.bmfont.chars.get(ch.charCodeAt(0));
+            if (g) {
+              if (g.w > 0 && g.h > 0) {
+                ctx.drawImage(
+                  atlas,
+                  g.x, g.y, g.w, g.h,
+                  curX + g.xoff * scale + dx,
+                  baseY + g.yoff * scale + dy,
+                  g.w * scale,
+                  g.h * scale
+                );
+              }
+              curX += (g.xadv + letterSpace) * scale;
+            } else {
+              curX += (4 + letterSpace) * scale;
+            }
+          } else {
+            const glyph = BUILTIN_5X7[ch.toUpperCase()] || BUILTIN_5X7[' '];
+            if (state.outline) {
+              ctx.fillStyle = '#09090b';
+              for (let r = 0; r < 7; r++) {
+                for (let c = 0; c < 5; c++) {
+                  if (glyph[r] & (1 << (4 - c))) {
+                    const px = curX + c * scale + dx;
+                    const py = baseY + r * scale + dy;
+                    ctx.fillRect(px - scale, py, scale, scale);
+                    ctx.fillRect(px + scale, py, scale, scale);
+                    ctx.fillRect(px, py - scale, scale, scale);
+                    ctx.fillRect(px, py + scale, scale, scale);
+                  }
+                }
+              }
+            }
+            ctx.fillStyle = tint;
+            for (let r = 0; r < 7; r++) {
+              for (let c = 0; c < 5; c++) {
+                if (glyph[r] & (1 << (4 - c))) {
+                  ctx.fillRect(curX + c * scale + dx, baseY + r * scale + dy, scale, scale);
+                }
+              }
+            }
+            curX += (6 + letterSpace) * scale;
+          }
+          charIndex++;
+        }
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    // UI wiring
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('fileInput');
+    dz.addEventListener('click', () => fi.click());
+    fi.addEventListener('change', e => handleFiles(e.target.files));
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        previewTextEl.value = btn.dataset.preset;
+        state.animStart = performance.now();
+      });
+    });
+
+    document.querySelectorAll('#scaleChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scaleChips .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.scale = parseInt(btn.dataset.scale, 10);
+      });
+    });
+
+    document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bgSwatches .swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.bg = btn.dataset.bg;
+      });
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => { state.animStart = performance.now(); });
+    document.getElementById('outlineToggle').addEventListener('click', () => { state.outline = !state.outline; });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'bmfont-preview.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

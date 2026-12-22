@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karxion.github.io/kuro-webtools/sitemap.xml
