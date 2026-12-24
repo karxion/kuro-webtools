@@ -120,7 +120,7 @@
     .q-meta { text-align: right; font-size: 12.5px; color: #4b5563; }
     .q-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; font-size: 13px; }
     .q-party { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
-    .q-party h4 { margin: 0 0 6px; font-size: 12px; color: #6b7280; text-transform: uppercase; }
+    .q-party h3 { margin: 0 0 6px; font-size: 12px; color: #6b7280; text-transform: uppercase; }
     .q-total-banner {
       background: #f3f4f6; border-radius: 8px; padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
@@ -171,17 +171,17 @@
       </div>
 
       <div class="field">
-        <label id="amountLabel">원하는 순수령액 (원)</label>
+        <label for="amountInput" id="amountLabel">원하는 순수령액 (원)</label>
         <input type="number" id="amountInput" value="500000" step="10000" min="0" oninput="recalc()" />
       </div>
 
       <div class="row2">
         <div class="field">
-          <label>숨고 견적 1건당 캐시 (원)</label>
+          <label for="soomgoCost">숨고 견적 1건당 캐시 (원)</label>
           <input type="number" id="soomgoCost" value="3500" step="500" min="0" oninput="recalc()" />
         </div>
         <div class="field">
-          <label>숨고 평균 성사율 (%)</label>
+          <label for="soomgoRate">숨고 평균 성사율 (%)</label>
           <input type="number" id="soomgoRate" value="20" step="5" min="1" max="100" oninput="recalc()" />
         </div>
       </div>
@@ -230,21 +230,21 @@
       <h2>📄 A4 1장 PDF 견적서 작성</h2>
       <div class="row2">
         <div class="field">
-          <label>문서 제목 / 프로젝트명</label>
+          <label for="qProject">문서 제목 / 프로젝트명</label>
           <input type="text" id="qProject" value="업무 자동화·웹툴 맞춤 제작" oninput="renderQuote()" />
         </div>
         <div class="field">
-          <label>견적 일자 / 유효기간</label>
+          <label for="qDate">견적 일자 / 유효기간</label>
           <input type="text" id="qDate" value="발행일로부터 14일" oninput="renderQuote()" />
         </div>
       </div>
       <div class="row2">
         <div class="field">
-          <label>수신 (고객명 / 회사명)</label>
+          <label for="qClient">수신 (고객명 / 회사명)</label>
           <input type="text" id="qClient" value="고객님 귀하" oninput="renderQuote()" />
         </div>
         <div class="field">
-          <label>공급자 (상호 / 이름 · 연락처)</label>
+          <label for="qSupplier">공급자 (상호 / 이름 · 연락처)</label>
           <input type="text" id="qSupplier" value="KUROStudio · 문의: 크몽 메시지" oninput="renderQuote()" />
         </div>
       </div>
@@ -257,7 +257,7 @@
 
       <div class="row2">
         <div class="field">
-          <label>부가세(VAT 10%) 처리</label>
+          <label for="qVatMode">부가세(VAT 10%) 처리</label>
           <select id="qVatMode" onchange="renderQuote()">
             <option value="excluded">부가세 별도 (합계에 10% 가산)</option>
             <option value="included">부가세 포함 (항목 금액에 포함)</option>
@@ -265,13 +265,13 @@
           </select>
         </div>
         <div class="field">
-          <label>작업 기간 안내</label>
+          <label for="qPeriod">작업 기간 안내</label>
           <input type="text" id="qPeriod" value="착수 후 영업일 기준 5일" oninput="renderQuote()" />
         </div>
       </div>
 
       <div class="field">
-        <label>특약 및 안내사항</label>
+        <label for="qNotes">특약 및 안내사항</label>
         <textarea id="qNotes" rows="3" oninput="renderQuote()">1. 크몽 안전결제(에스크로) 또는 협의된 일정에 따라 진행됩니다.
 2. 기본 수정 2회 포함, 범위 외 추가 기능은 별도 협의합니다.</textarea>
       </div>
@@ -299,11 +299,11 @@
 
       <div class="q-parties">
         <div class="q-party">
-          <h4>수신 (Client)</h4>
+          <h3>수신 (Client)</h3>
           <div style="font-weight:700; font-size:15px;" id="pvClient"></div>
         </div>
         <div class="q-party">
-          <h4>공급자 (Supplier)</h4>
+          <h3>공급자 (Supplier)</h3>
           <div style="font-weight:700; font-size:14px;" id="pvSupplier"></div>
         </div>
       </div>

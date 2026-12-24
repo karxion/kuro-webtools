@@ -48,11 +48,11 @@
   <div class="panel">
     <div class="controls">
       <div>
-        <label>1. 이미지 업로드 (또는 샘플 유지)</label>
+        <label for="imgInput">1. 이미지 업로드 (또는 샘플 유지)</label>
         <input type="file" id="imgInput" accept="image/*" />
       </div>
       <div>
-        <label>2. 내장 프리셋 선택</label>
+        <label for="presetSelect">2. 내장 프리셋 선택</label>
         <select id="presetSelect">
           <option value="none">원본 (Original)</option>
           <option value="teal_orange">01. Teal & Orange Cinema</option>
@@ -64,15 +64,15 @@
         </select>
       </div>
       <div>
-        <label>또는 .cube 파일 직접 불러오기</label>
+        <label for="cubeInput">또는 .cube 파일 직접 불러오기</label>
         <input type="file" id="cubeInput" accept=".cube" />
       </div>
       <div>
-        <label>적용 강도: <span id="strVal">100%</span></label>
+        <label for="strength">적용 강도: <span id="strVal">100%</span></label>
         <input type="range" id="strength" min="0" max="100" value="100" />
       </div>
       <div>
-        <label>비포/애프터 분할선: <span id="splitVal">50%</span></label>
+        <label for="splitPos">비포/애프터 분할선: <span id="splitVal">50%</span></label>
         <input type="range" id="splitPos" min="0" max="100" value="50" />
       </div>
       <div>
