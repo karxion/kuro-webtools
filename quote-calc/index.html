@@ -101,9 +101,13 @@
       border-radius: 14px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .cta-box p { margin: 4px 0 0; font-size: 13px; color: #c7d2fe; }
+    .cta-box .cta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .cta-box a {
       background: #fff; color: #312e81; text-decoration: none; font-weight: 700; font-size: 13px;
-      padding: 9px 14px; border-radius: 9px;
+      padding: 9px 14px; border-radius: 9px; white-space: nowrap;
+    }
+    .cta-box a.cta-secondary {
+      background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.45);
     }
 
     /* A4 1장 PDF 견적서 인쇄 영역 */
@@ -331,10 +335,14 @@
 
   <div class="cta-box no-print">
     <div>
-      <strong>📊 매달 프리랜서 수익·수수료·3.3% 세금까지 한 번에 관리하고 싶다면?</strong>
-      <p>크몽·Ko-fi·BOOTH·유튜브 정산이 자동 합산되는 《2027 1인 크리에이터 수익 허브》 시트와 AI 오케스트레이션 전자책을 만나보세요.</p>
+      <strong>📊 견적 이후 인보이스·미수금·3.3% 연말정리까지 자동 관리하고 싶다면?</strong>
+      <p>크몽에서 바로 받아 쓰는 <strong>프리랜서 인보이스 매출장부</strong>와 <strong>2027 자동화 가계부</strong>로 거래처별 입금·세금 집계를 끝내세요.</p>
     </div>
-    <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 템플릿 &amp; 허브 보기 →</a>
+    <div class="cta-actions">
+      <a href="https://kmong.com/gig/945671" target="_blank" rel="noopener">크몽 인보이스 매출장부 →</a>
+      <a class="cta-secondary" href="https://kmong.com/gig/943137" target="_blank" rel="noopener">2027 자동화 가계부</a>
+      <a class="cta-secondary" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 허브</a>
+    </div>
   </div>
 </div>
 
