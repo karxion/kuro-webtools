@@ -38,7 +38,9 @@
     .badge-ok { color:var(--ok); font-weight:700; }
     .badge-warn { color:var(--warn); font-weight:700; }
     .cta { margin-top:22px; background:linear-gradient(135deg,#1e293b,#0f172a); border:1px solid #38bdf855; border-radius:14px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
-    .cta a { background:var(--accent); color:#0f172a; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none; font-size:14px; white-space:nowrap; }
+    .cta-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .cta a { background:var(--accent); color:#0f172a; padding:10px 14px; border-radius:10px; font-weight:700; text-decoration:none; font-size:13px; white-space:nowrap; }
+    .cta a.cta-secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
     select, input[type="range"] { width:100%; }
     select { background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
   </style>
@@ -54,6 +56,7 @@
     <a href="../index.html">🏠 링크 허브</a>
     <a href="../preflight/index.html">🖼️ 스톡·미리캔버스 검수기</a>
     <a href="../tool/index.html">🏷️ 스톡 ROI·태그 빌더</a>
+    <a href="../quote-calc/index.html">🧮 크몽·숨고 실수령 역산기</a>
   </div>
   <h1>📱 유튜브 썸네일 · 쇼츠 안전영역 시뮬레이터</h1>
   <p class="sub">모든 처리는 브라우저 로컬에서 실행됩니다(서버 전송 0%). 쇼츠 UI 가림과 16:9 썸네일 우측 하단 재생시간 배지 잘림을 미리 확인하세요.</p>
@@ -110,10 +113,14 @@
 
   <div class="cta">
     <div>
-      <strong>🚀 유튜브·RSS 자동 리퍼포저 & 크리에이터 수익 허브</strong><br>
-      <span style="font-size:13px;color:var(--muted)">영상 올릴 때마다 쇼츠 훅·X·뉴스레터를 자동 생성하는 n8n 템플릿과 3.3% 세금 자동계산 시트까지 확인해 보세요.</span>
+      <strong>🚀 크리에이터 정산 · 2027 기획 시트 &amp; 수익 허브</strong><br>
+      <span style="font-size:13px;color:var(--muted)">협찬·외주 3.3% 정산용 인보이스 매출장부, 2027 디지털 플래너, 무료 에셋·Ko-fi 팩을 한곳에서 만나보세요.</span>
     </div>
-    <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 샵 보기 →</a>
+    <div class="cta-actions">
+      <a href="https://kmong.com/gig/945671" target="_blank" rel="noopener">크몽 인보이스 매출장부 →</a>
+      <a class="cta-secondary" href="https://kmong.com/gig/939320" target="_blank" rel="noopener">2027 디지털 플래너</a>
+      <a class="cta-secondary" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi 허브</a>
+    </div>
   </div>
 </div>
 
