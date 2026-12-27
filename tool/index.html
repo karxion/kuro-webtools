@@ -27,6 +27,11 @@
     .cta { border: 1px dashed var(--accent); text-align: center; }
     .cta p { color: var(--muted); font-size: 0.9rem; margin: 8px 0 14px; }
     .pill { display: inline-block; background: #0f172a; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; margin: 4px 4px 0 0; }
+    .topnav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; margin-bottom: 10px; }
+    .topnav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .topnav a:hover { text-decoration: underline; }
+    .cta-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .cta-actions a { display: inline-block; padding: 9px 14px; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; }
   </style>
   <link rel="canonical" href="https://karxion.github.io/kuro-webtools/tool/" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "스톡 수익 계산기 & AI 이미지 태그 빌더", "url": "https://karxion.github.io/kuro-webtools/tool/", "inLanguage": "ko", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web Browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Adobe Stock 목표 월수익에 필요한 다운로드·이미지 수량을 계산하고 49개 키워드 CSV 메타데이터를 1초 만에 생성하는 무료 웹툴."}</script>
@@ -34,6 +39,12 @@
 <body>
   <div class="wrap">
     <header>
+      <nav class="topnav" aria-label="KURO Webtools 바로가기">
+        <a href="../">← KURO Webtools 허브</a>
+        <a href="../preflight/">스톡 사전 검수기</a>
+        <a href="../quote-calc/">크몽·숨고 실수령 계산기</a>
+        <a href="../shorts-safezone/">쇼츠 안전영역</a>
+      </nav>
       <h1>📊 스톡 수익 계산기 &amp; AI 이미지 SEO 태그 빌더</h1>
       <p class="sub">Adobe Stock · 디지털 에셋 판매자를 위한 무료 유틸리티</p>
     </header>
@@ -96,10 +107,12 @@
       <span class="pill">#AI오케스트레이션</span>
       <span class="pill">#PixelRPGAssets</span>
       <span class="pill">#ZeroInvestment</span>
-      <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">☕ Ko-fi에서 프롬프트·에셋 팩 보기</a>
-        <a href="https://kurotem.booth.pm" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0f172a;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">🎮 BOOTH / itch.io RPG 에셋 팩</a>
-      </p>
+      <div class="cta-actions">
+        <a href="https://kmong.com/@KUROStudio" target="_blank" rel="noopener" style="background:#38bdf8;color:#0f172a;">크몽 스토어 (11종) →</a>
+        <a href="https://kmong.com/gig/943137" target="_blank" rel="noopener" style="background:#1e3a8a;color:#f8fafc;">2027 자동화 가계부</a>
+        <a href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener" style="background:#2563eb;color:#fff;">☕ Ko-fi 프롬프트·에셋 팩</a>
+        <a href="https://kurotem.booth.pm" target="_blank" rel="noopener" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;">🎮 BOOTH RPG 에셋</a>
+      </div>
     </section>
   </div>
 

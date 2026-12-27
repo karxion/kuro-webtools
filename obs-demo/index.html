@@ -33,7 +33,11 @@
     display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px;
     background: #7c5cff; color: #fff;
   }
-  .btn.sec { background: rgba(255,255,255,0.1); color: #f8fafc; margin-left: 8px; }
+  .btn.sec { background: rgba(255,255,255,0.1); color: #f8fafc; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-bottom: 14px; }
+  .topnav a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+  .topnav a:hover { text-decoration: underline; }
 </style>
   <link rel="canonical" href="https://karxion.github.io/kuro-webtools/obs-demo/" />
   <meta property="og:type" content="website" />
@@ -47,6 +51,12 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="topnav" aria-label="KURO Webtools 바로가기">
+    <a href="../">← KURO Webtools 허브</a>
+    <a href="../shorts-safezone/">쇼츠 안전영역</a>
+    <a href="../lut-preview/">3D LUT 미리보기</a>
+    <a href="../quote-calc/">실수령·견적서 계산기</a>
+  </nav>
   <h1>🎥 OBS 로컬 방송 위젯 & 오버레이 팩 Vol.01 라이브 데모</h1>
   <p class="sub">외부 서버·구독료 없이 OBS [브라우저 → 로컬 파일]로 60fps 동작하는 위젯 4종 + 채팅 CSS 4종 + 1080p 투명 PNG 4종 패키지입니다.</p>
   <div class="grid">
@@ -75,8 +85,9 @@
       <strong>풀 패키지 다운로드 (HTML 4종 + 채팅 CSS 4종 + 1080p PNG 4종)</strong>
       <div style="font-size:13px;color:#cbd5e1;">치지직·유튜브·트위치 호환표 & 1분 적용 가이드 포함</div>
     </div>
-    <div>
-      <a class="btn" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi에서 받기</a>
+    <div class="cta-actions">
+      <a class="btn" href="https://kmong.com/@KUROStudio" target="_blank" rel="noopener">크몽 스토어 (11종) →</a>
+      <a class="btn sec" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">Ko-fi에서 받기</a>
       <a class="btn sec" href="../">툴 허브로 돌아가기</a>
     </div>
   </div>
