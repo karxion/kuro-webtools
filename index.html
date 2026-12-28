@@ -28,6 +28,12 @@
     header { text-align: center; margin-bottom: 28px; }
     header h1 { margin: 0 0 6px; font-size: 26px; }
     header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .quick-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .quick-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #334155; background: var(--card); color: var(--text); transition: border-color .12s ease, transform .12s ease; }
+    .quick-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .quick-pill.primary { border-color: #38bdf8; background: rgba(56,189,248,.14); color: #7dd3fc; }
+    .quick-pill.itch { border-color: #fb7185; background: rgba(250,92,92,.12); color: #fda4af; }
+    .quick-pill.free { border-color: #34d399; background: rgba(52,211,153,.12); color: #6ee7b7; }
     .links { display: grid; gap: 12px; }
     .item { display: block; background: var(--card); border: 1px solid #334155; border-radius: 14px; padding: 16px 18px; text-decoration: none; color: inherit; transition: transform .12s ease, border-color .12s ease; }
     .item:hover { transform: translateY(-2px); border-color: var(--accent); }
@@ -42,6 +48,13 @@
     <header>
       <h1>KUROStudio</h1>
       <p>AI 오케스트레이션 · 스톡 메타데이터 툴 · 16비트 픽셀 RPG 에셋</p>
+      <nav class="quick-nav" aria-label="주력 스토어 및 무료 샘플 바로가기">
+        <a class="quick-pill free" href="./free/index.html">🎁 Free Samples (12)</a>
+        <a class="quick-pill primary" href="https://kmong.com/@KUROStudio" target="_blank" rel="noopener">📘 크몽 상점 (11종)</a>
+        <a class="quick-pill itch" href="https://karxion.itch.io/" target="_blank" rel="noopener">🕹️ itch.io (7 Live)</a>
+        <a class="quick-pill" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">☕ Ko-fi</a>
+        <a class="quick-pill" href="https://kurotem.booth.pm" target="_blank" rel="noopener">🎮 BOOTH</a>
+      </nav>
     </header>
     <main class="links">
       <a class="item" href="./free/index.html" style="border-color:#34d399; background:linear-gradient(135deg,#132a2c 0%,#1e293b 100%);">
@@ -83,6 +96,11 @@
         <span class="tag">FREE WEB TOOL</span>
         <strong>📊 Adobe Stock 수익 계산기 &amp; CSV 태그 생성기</strong>
         <span>목표 수익별 업로드 장수 계산 + 쉼표 오류 없는 Adobe Stock 공식 CSV 1줄 즉시 생성</span>
+      </a>
+      <a class="item" href="./obs-demo/">
+        <span class="tag">FREE WEB TOOL · LIVE DEMO</span>
+        <strong>🎥 OBS 로컬 방송 위젯 &amp; 오버레이 팩 Vol.01 (라이브 데모)</strong>
+        <span>서버비 0원 60fps HTML 위젯 4종 + 채팅 CSS 4종 + 1080p 투명 PNG 오버레이 4종</span>
       </a>
       <a class="item" href="https://ko-fi.com/karxionaire" target="_blank" rel="noopener">
         <span class="tag">KO-FI SHOP</span>
@@ -143,11 +161,6 @@
         <span class="tag">DESK SETUP · OLED</span>
         <strong>🖤 OLED 다크 미니멀 배경화면 팩 Vol.01 (4K + 모바일 8종)</strong>
         <span>순흑(#000000) 기반 3840×2160 4K 데스크탑 4종 + 1290×2796 모바일 4종 매칭 세트</span>
-      </a>
-      <a class="item" href="obs-demo/">
-        <span class="tag">LIVE DEMO · OBS STREAMING</span>
-        <strong>🎥 OBS 로컬 방송 위젯 &amp; 오버레이 팩 Vol.01 (라이브 데모)</strong>
-        <span>서버비 0원 60fps HTML 위젯 4종 + 채팅 CSS 4종 + 1080p 투명 PNG 오버레이 4종</span>
       </a>
       <a class="item" href="https://ko-fi.com/s/980cfb7474" target="_blank" rel="noopener">
         <span class="tag">VIDEO CREATOR · PNG</span>
