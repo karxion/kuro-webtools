@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://karxion.github.io/kuro-webtools/sitemap.xml
+
+# Structured index for AI assistants and LLMs
+# https://karxion.github.io/kuro-webtools/llms.txt
