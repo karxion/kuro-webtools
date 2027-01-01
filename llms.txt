@@ -1,0 +1,27 @@
+# KUROStudio Webtools
+
+> Zero-login, 100% browser-local free tools and live demos for indie game developers, streamers, stock contributors, and Korean freelancers. Zero server uploads.
+
+Hub: https://karxion.github.io/kuro-webtools/
+Sitemap: https://karxion.github.io/kuro-webtools/sitemap.xml
+
+## Free Browser-Local Tools & Demos
+
+- [KUROStudio Hub](https://karxion.github.io/kuro-webtools/): Hub for AI automation, stock contributor tools, and 16-bit pixel RPG/TRPG asset packs.
+- [Free Samples Hub](https://karxion.github.io/kuro-webtools/free/): Free procedural and AI-assisted 3D game dev, VRChat MatCap, Godot 4 2D shaders, Stream Deck icons, and 3D printing STL samples.
+- [BMFont & Pixel Bitmap Font Tester](https://karxion.github.io/kuro-webtools/bmfont-tester/): Test AngelCode BMFont (.fnt + .png) pixel bitmap fonts directly in browser with integer scaling (1x-6x), RPG damage bounce animation, color tint, and PNG export.
+- [Godot 4 & Unity 2D Shader Playground](https://karxion.github.io/kuro-webtools/shader-playground/): Live WebGL2 tester for 6 2D & UI shaders (Pixel Outline, Hit Flash, Edge Dissolve, Hologram Foil, Chromatic Glitch, UI Shine Sweep).
+- [3D LUT (.cube) Realtime Preview](https://karxion.github.io/kuro-webtools/lut-preview/): Apply .cube 3D LUT files in browser with Before/After split compare and PNG export.
+- [OBS Broadcast Widget Live Demo](https://karxion.github.io/kuro-webtools/obs-demo/): 60fps local browser-source timer, goal bar, starting screen, and chat CSS overlays for OBS.
+- [크몽·숨고 실수령 역산기 & PDF 견적서](https://karxion.github.io/kuro-webtools/quote-calc/): Korean freelancer net-income calculator (Kmong/Soomgo fees + 3.3% withholding) and A4 1-page PDF quote generator.
+- [유튜브 썸네일·쇼츠 안전영역 시뮬레이터](https://karxion.github.io/kuro-webtools/shorts-safezone/): Safe-zone and thumbnail timestamp overlay simulator for YouTube Shorts, Reels, and TikTok with 1080x1920 transparent PNG export.
+- [스톡·미리캔버스·크라우드픽 통합 사전 검수기](https://karxion.github.io/kuro-webtools/preflight/): Preflight checker for Adobe Stock 4MP resolution, Miricanvas transparent margin, Crowdpic specs, and 1-line CSV generator.
+- [스톡 수익 계산기 & AI 이미지 태그 빌더](https://karxion.github.io/kuro-webtools/tool/): Adobe Stock monthly income target calculator and 70-char title / 49-keyword CSV metadata builder.
+
+## Store Channels
+
+- Gumroad: https://karxion.gumroad.com/
+- itch.io: https://karxion.itch.io/
+- Ko-fi: https://ko-fi.com/kurostudio
+- BOOTH: https://kurostudio.booth.pm/
+- Kmong (KR): https://kmong.com/

@@ -1,0 +1,22 @@
+{
+  "name": "KUROStudio Webtools",
+  "short_name": "KUROTools",
+  "description": "Free 100% browser-local tools and live demos for game devs, creators, stock contributors, and freelancers.",
+  "start_url": "/kuro-webtools/",
+  "scope": "/kuro-webtools/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/kuro-webtools/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/kuro-webtools/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
