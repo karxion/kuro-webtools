@@ -59,7 +59,7 @@
   <link rel="manifest" href="https://karxion.github.io/kuro-webtools/site.webmanifest" />
 </head>
 <body>
-  <div class="wrap">
+  <main class="wrap">
     <div class="nav"><a href="../index.html">← KUROStudio 허브</a> · <a href="../tool/index.html">스톡 ROI·태그 빌더</a> · <a href="../shorts-safezone/index.html">쇼츠 안전영역 시뮬레이터</a> · <a href="../quote-calc/index.html">실수령 역산기</a></div>
     <h1>🔍 스톡 · 미리캔버스 통합 사전 검수기</h1>
     <p class="sub">이미지가 외부 서버로 전송되지 않고 내 브라우저 안에서만 즉시 검사됩니다 (Adobe Stock · 미리캔버스 · 크라우드픽)</p>
@@ -92,7 +92,7 @@
         <a class="btn sec" href="https://ko-fi.com/karxionaire?utm_source=webtools&amp;utm_medium=cta&amp;utm_campaign=preflight" target="_blank" rel="noopener">☕ Ko-fi 팩</a>
       </div>
     </footer>
-  </div>
+  </main>
 
   <script>
     let mode = 'adobe';
@@ -215,7 +215,7 @@
         const div = document.createElement('div');
         div.className = 'row';
         div.innerHTML = `
-          <img class="thumb" src="${it.url}" alt="" />
+          <img class="thumb" src="${it.url}" alt="" loading="lazy" decoding="async" />
           <div class="meta">
             <h3>${it.name} (${it.w}×${it.h})</h3>
             <div class="badges">${ev.badges.map(([cls, txt]) => `<span class="b ${cls}">${txt}</span>`).join('')}</div>
