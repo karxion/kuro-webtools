@@ -24,7 +24,9 @@
     canvas { max-width:100%; height:auto; display:block; margin:0 auto; }
     .cta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg,#1b2336,#141925); border:1px solid #354466; border-radius:14px; padding:16px; }
     .cta a { background:var(--acc); color:#0b1020; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:14px; }
-  </style>
+  
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;background:#0f172a;color:#f8fafc;padding:10px 14px;border-radius:0 0 8px 0;font-weight:600;text-decoration:none;border:2px solid #38bdf8}.skip-link:focus{left:0;outline:none}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
   <link rel="canonical" href="https://karxion.github.io/kuro-webtools/lut-preview/" />
   <link rel="icon" href="/kuro-webtools/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/kuro-webtools/apple-touch-icon.png" />
@@ -49,7 +51,8 @@
   <link rel="manifest" href="https://karxion.github.io/kuro-webtools/site.webmanifest" />
 </head>
 <body>
-<main class="wrap">
+<a class="skip-link" href="#main-content">본문 바로가기</a>
+<main id="main-content" class="wrap">
   <header>
     <div>
       <h1>🎨 .cube 3D LUT 실시간 미리보기</h1>

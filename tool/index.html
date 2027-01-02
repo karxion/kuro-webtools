@@ -43,7 +43,9 @@
     .topnav a:hover { text-decoration: underline; }
     .cta-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .cta-actions a { display: inline-block; padding: 9px 14px; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; }
-  </style>
+  
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;background:#0f172a;color:#f8fafc;padding:10px 14px;border-radius:0 0 8px 0;font-weight:600;text-decoration:none;border:2px solid #38bdf8}.skip-link:focus{left:0;outline:none}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
   <link rel="canonical" href="https://karxion.github.io/kuro-webtools/tool/" />
   <link rel="icon" href="/kuro-webtools/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/kuro-webtools/apple-touch-icon.png" />
@@ -53,7 +55,8 @@
   <link rel="manifest" href="https://karxion.github.io/kuro-webtools/site.webmanifest" />
 </head>
 <body>
-  <main class="wrap">
+<a class="skip-link" href="#main-content">본문 바로가기</a>
+  <main id="main-content" class="wrap">
     <header>
       <nav class="topnav" aria-label="KURO Webtools 바로가기">
         <a href="../">← KURO Webtools 허브</a>
